@@ -50,8 +50,12 @@ wss.on("connection", (ws) => {
   ws.on("message", (raw) => {
     try {
       const { target, text } = JSON.parse(raw.toString());
-      const bot = bots[target];
-      if (bot) bot.deliverPlayerMessage(text);
+      if (target === "all") {
+        for (const b of Object.values(bots)) b.deliverPlayerMessage(text);
+      } else {
+        const bot = bots[target];
+        if (bot) bot.deliverPlayerMessage(text);
+      }
     } catch (e) {
       console.error("bad ws message", e);
     }
@@ -60,7 +64,9 @@ wss.on("connection", (ws) => {
 
 function broadcast(event) {
   const payload = JSON.stringify(event);
-  for (const ws of clients) ws.send(payload);
+  for (const ws of clients) {
+    if (ws.readyState === 1) ws.send(payload);
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -230,13 +236,14 @@ profiles.forEach((profile, i) => {
   setTimeout(() => spawnOne(profile, i), 1000 + i * SPAWN_DELAY);
 });
 
-// Set creative mode for all bots after spawn
+// Set creative mode for all bots after spawn (exclude Observer)
 const totalSpawnTime = BOT_COUNT * SPAWN_DELAY;
 setTimeout(async () => {
   const rcon = await getRcon();
   if (rcon) {
-    await rcon.send("gamemode creative @a").catch(() => {});
-    console.log(`[rcon] set all agents to creative mode (${spawnCount}/${BOT_COUNT} online)`);
+    await rcon.send("gamemode creative @a[name=!Observer]").catch(() => {});
+    await rcon.send("gamemode spectator Observer").catch(() => {});
+    console.log(`[rcon] set all agents to creative mode (${spawnCount}/${BOT_COUNT} online, Observer in spectator)`);
   }
 }, totalSpawnTime + 5000);
 

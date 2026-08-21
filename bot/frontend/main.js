@@ -353,21 +353,28 @@ function roundRect (ctx, x, y, w, h, r) {
 }
 
 function showBubble (username, text) {
+  logChat(username, text)
   const mesh = username === anchorUsername ? anchorMesh : viewer.entities.entities[usernameToId[username]]
   if (!mesh) return
-  if (bubbles[username]) { mesh.remove(bubbles[username].sprite); clearTimeout(bubbles[username].timeout) }
+  if (bubbles[username]) {
+    if (bubbles[username].sprite.material.map) bubbles[username].sprite.material.map.dispose()
+    bubbles[username].sprite.material.dispose()
+    mesh.remove(bubbles[username].sprite)
+    clearTimeout(bubbles[username].timeout)
+  }
   const tex = makeBubbleTexture(text)
-  // #region DEBUG
-  debugLog('[DEBUG H1]', 'showBubble_created', { username, text: text.slice(0, 20), hasDepthTestFalse: true, spriteY: 2.4 })
-  // #endregion DEBUG
-  const mat = new THREE.SpriteMaterial({ map: tex, depthTest: false })
+  const mat = new THREE.SpriteMaterial({ map: tex, depthTest: true })
   const sprite = new THREE.Sprite(mat)
   sprite.scale.set(2, 0.5, 1)
   sprite.position.y += 2.4
   mesh.add(sprite)
-  const timeout = setTimeout(() => { mesh.remove(sprite); delete bubbles[username] }, 8000)
+  const timeout = setTimeout(() => {
+    if (sprite.material.map) sprite.material.map.dispose()
+    sprite.material.dispose()
+    mesh.remove(sprite)
+    delete bubbles[username]
+  }, 8000)
   bubbles[username] = { sprite, timeout }
-  logChat(username, text)
 }
 
 socket.on('version', (version) => {
