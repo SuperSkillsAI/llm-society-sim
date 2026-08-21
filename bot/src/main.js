@@ -187,7 +187,7 @@ function spawnObserver() {
   bot.once("spawn", async () => {
     const rcon = await getRcon();
     if (rcon) {
-      const p = surfaceSpawns[0] || MONUMENT_ORIGIN;
+      const p = playerSpawn;
       await rcon.send(`tp Observer ${p.x} ${p.y} ${p.z}`).catch(() => {});
       await rcon.send("gamemode spectator Observer").catch(() => {});
     }
@@ -201,10 +201,10 @@ function spawnObserver() {
     const solids = monumentSolids();
     viewerHandle = startViewerServer(bot, {
       port: VIEWER_PORT,
-      viewDistance: 7,
+      viewDistance: 4,
       solids: solids.positions,
       floorY: floorY(),
-      center: MONUMENT_ORIGIN,
+      center: playerSpawn,
       spawn: playerSpawn,
       onPlayerMove: (pos) => {
         playerPos = { x: pos.x, y: pos.y, z: pos.z };
