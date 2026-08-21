@@ -104,9 +104,9 @@ async function placeAgent(username, index) {
   if (havePlayerPos) {
     const angle = Math.random() * Math.PI * 2;
     const dist = 1.5 + Math.random() * 2.5; // 1.5–4.0 blocks from player
-    const x = Number((playerPos.x + Math.cos(angle) * dist).toFixed(1));
-    const y = playerPos.y;
-    const z = Number((playerPos.z + Math.sin(angle) * dist).toFixed(1));
+    x = Number((playerPos.x + Math.cos(angle) * dist).toFixed(1));
+    y = Number(playerPos.y.toFixed(1));
+    z = Number((playerPos.z + Math.sin(angle) * dist).toFixed(1));
     where = "near player";
   } else {
     const p = surfaceSpawns[index % surfaceSpawns.length];
