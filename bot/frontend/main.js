@@ -1,0 +1,432 @@
+/* global THREE */
+// Shell Shockers-style third-person camera: pointer lock for aim, WASD for
+// movement, camera fixed behind and above the black box player mesh.
+//
+// Client-side AABB collision (0.6 wide × 1.8 tall) checked against the full
+// 150k-block voxel world. Smooth per-axis wall sliding and footprint ground clamping.
+//
+// Controls:
+//   Click canvas .... enter pointer lock (aim mode)
+//   Esc ............. exit pointer lock (interact with chat panel)
+//   Mouse ........... look around (yaw + pitch, clamped ±85°)
+//   W/S ............ walk forward / back (relative to camera facing)
+//   A/D ............ strafe left / right
+//   Space .......... jump
+//   ArrowUp ........ ascend (fly up)
+//   ArrowDown ...... descend (sink down)
+//   Left Shift ..... sprint / higher jump
+
+global.THREE = require('three')
+const TWEEN = require('@tweenjs/tween.js')
+
+const { Viewer, Entity } = require('prismarine-viewer/viewer')
+const io = require('socket.io-client')
+
+const socket = io({ path: window.location.pathname.replace(/\/$/, '') + '/socket.io' })
+
+const renderer = new THREE.WebGLRenderer()
+renderer.setPixelRatio(window.devicePixelRatio || 1)
+renderer.setSize(window.innerWidth, window.innerHeight)
+document.getElementById('viewer-canvas-slot').appendChild(renderer.domElement)
+
+const viewer = new Viewer(renderer)
+window.viewer = viewer // debug hook
+
+window.addEventListener('resize', () => {
+  viewer.camera.aspect = window.innerWidth / window.innerHeight
+  viewer.camera.updateProjectionMatrix()
+  renderer.setSize(window.innerWidth, window.innerHeight)
+})
+
+// ---------------------------------------------------------------------------
+// Crosshair
+// ---------------------------------------------------------------------------
+const crosshair = document.createElement('div')
+crosshair.style.cssText = 'position:fixed;top:50%;left:50%;width:6px;height:6px;' +
+  'margin:-3px 0 0 -3px;border-radius:50%;background:rgba(255,255,255,0.8);' +
+  'pointer-events:none;z-index:9999;display:none;'
+document.body.appendChild(crosshair)
+
+document.addEventListener('pointerlockchange', () => {
+  crosshair.style.display = document.pointerLockElement === renderer.domElement ? 'block' : 'none'
+})
+
+// ---------------------------------------------------------------------------
+// Collision world: the monument's full solid-block set sent once as binary.
+// ---------------------------------------------------------------------------
+const solid = new Set()
+let floorY = 64
+let haveWorld = false
+
+function key (bx, by, bz) { return ((bx + 512) * 2048 + (by + 512)) * 2048 + (bz + 512) }
+
+socket.on('solids', (buf) => {
+  const arr = new Int16Array(buf.buffer ?? buf)
+  for (let i = 0; i < arr.length; i += 3) solid.add(key(arr[i], arr[i + 1], arr[i + 2]))
+  haveWorld = true
+  console.log(`[collision] loaded ${solid.size} solid blocks`)
+})
+socket.on('worldMeta', (m) => {
+  if (Number.isFinite(m.floorY)) floorY = m.floorY
+  if (m.spawn) { player.x = m.spawn.x; player.z = m.spawn.z; player.y = m.spawn.y }
+})
+
+// ---------------------------------------------------------------------------
+// AABB collision against voxel world.
+// Player bounding box: 0.6 wide (±0.3 from center), 1.8 tall from feet.
+// ---------------------------------------------------------------------------
+const PW = 0.3    // player half-width
+const PH = 1.8    // player height
+
+function collidesAt (x, y, z) {
+  const x0 = Math.floor(x - PW), x1 = Math.floor(x + PW - 1e-4)
+  const z0 = Math.floor(z - PW), z1 = Math.floor(z + PW - 1e-4)
+  const y0 = Math.floor(y), y1 = Math.floor(y + PH - 1e-4)
+  for (let bx = x0; bx <= x1; bx++)
+    for (let bz = z0; bz <= z1; bz++)
+      for (let by = y0; by <= y1; by++)
+        if (solid.has(key(bx, by, bz))) return true
+  return false
+}
+
+function groundBelow (x, y, z) {
+  const x0 = Math.floor(x - PW), x1 = Math.floor(x + PW - 1e-4)
+  const z0 = Math.floor(z - PW), z1 = Math.floor(z + PW - 1e-4)
+  const startBY = Math.floor(y - 0.01)
+  let best = -Infinity
+  for (let bx = x0; bx <= x1; bx++) {
+    for (let bz = z0; bz <= z1; bz++) {
+      for (let by = startBY; by >= startBY - 4; by--) {
+        if (solid.has(key(bx, by, bz))) {
+          const top = by + 1
+          if (top > best) best = top
+          break
+        }
+      }
+    }
+  }
+  return best === -Infinity ? null : best
+}
+
+function ceilingAbove (x, y, z) {
+  const x0 = Math.floor(x - PW), x1 = Math.floor(x + PW - 1e-4)
+  const z0 = Math.floor(z - PW), z1 = Math.floor(z + PW - 1e-4)
+  const by = Math.floor(y + PH)
+  for (let bx = x0; bx <= x1; bx++)
+    for (let bz = z0; bz <= z1; bz++)
+      if (solid.has(key(bx, by, bz))) return true
+  return false
+}
+
+// ---------------------------------------------------------------------------
+// Player state
+// ---------------------------------------------------------------------------
+const player = {
+  x: -52, y: 64, z: 36,
+  yaw: Math.PI * 0.75, pitch: 0,
+  vy: 0,
+  onGround: true
+}
+
+const CAM_OFFSET_BACK = 4
+const CAM_OFFSET_UP = 1.8
+const LOOK_AHEAD = 10
+const WALK_SPEED = 8
+const SPEED_MULT = 2.0
+const GRAVITY = 30
+const MAX_FALL = 40
+const JUMP_V = 9
+const JUMP_V_HACK = 14
+const FLY_SPEED = 10
+const EYE = 1.5
+const PITCH_LIMIT = 85 * Math.PI / 180
+
+// Avatar mesh: solid black box with a white nose direction indicator
+const avatar = new THREE.Group()
+const body = new THREE.Mesh(
+  new THREE.BoxGeometry(0.6, 1.8, 0.6),
+  new THREE.MeshBasicMaterial({ color: 0x111111 }) // Black block
+)
+body.position.y = 0.9
+const nose = new THREE.Mesh(
+  new THREE.BoxGeometry(0.25, 0.25, 0.3),
+  new THREE.MeshBasicMaterial({ color: 0xffffff }) // White nose
+)
+nose.position.set(0, 1.2, 0.42)
+avatar.add(body, nose)
+viewer.scene.add(avatar)
+
+function forwardVec (yaw) { return { x: Math.sin(yaw), z: Math.cos(yaw) } }
+function rightVec (yaw) { return { x: Math.cos(yaw), z: -Math.sin(yaw) } }
+
+// ---------------------------------------------------------------------------
+// Input: pointer lock + WASD
+// ---------------------------------------------------------------------------
+const keys = new Set()
+const MOVE_CODES = new Set(['KeyW', 'KeyS', 'KeyA', 'KeyD', 'Space', 'ShiftLeft', 'ArrowUp', 'ArrowDown'])
+window.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT') return
+  if (MOVE_CODES.has(e.code)) { keys.add(e.code); e.preventDefault() }
+})
+window.addEventListener('keyup', (e) => { keys.delete(e.code) })
+window.addEventListener('blur', () => keys.clear())
+
+const MOUSE_SENS = 0.003
+renderer.domElement.addEventListener('click', () => {
+  renderer.domElement.requestPointerLock()
+})
+
+document.addEventListener('mousemove', (e) => {
+  if (document.pointerLockElement !== renderer.domElement) return
+  player.yaw -= e.movementX * MOUSE_SENS
+  player.pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, player.pitch - e.movementY * MOUSE_SENS))
+})
+
+// ---------------------------------------------------------------------------
+// Physics + camera with AABB collision (Runs client-side at full 60 FPS)
+// ---------------------------------------------------------------------------
+let lastMoveSent = 0
+
+function updatePlayer (dt) {
+  if (!haveWorld) return
+
+  const leftShift = keys.has('ShiftLeft')
+  const ascend = keys.has('ArrowUp')
+  const descend = keys.has('ArrowDown')
+
+  // --- horizontal movement: WASD relative to camera facing ---
+  const fwd = (keys.has('KeyW') ? 1 : 0) - (keys.has('KeyS') ? 1 : 0)
+  const strafe = (keys.has('KeyA') ? 1 : 0) - (keys.has('KeyD') ? 1 : 0)
+  const f = forwardVec(player.yaw)
+  const r = rightVec(player.yaw)
+  const speed = WALK_SPEED * (leftShift ? SPEED_MULT : 1)
+  let mx = (f.x * fwd + r.x * strafe)
+  let mz = (f.z * fwd + r.z * strafe)
+  const mlen = Math.hypot(mx, mz)
+  if (mlen > 0) {
+    mx = mx / mlen * speed * dt
+    mz = mz / mlen * speed * dt
+    // Per-axis AABB resolution for smooth wall sliding
+    if (!collidesAt(player.x + mx, player.y, player.z)) player.x += mx
+    if (!collidesAt(player.x, player.y, player.z + mz)) player.z += mz
+  }
+
+  // --- vertical ---
+  if (ascend) {
+    player.y += FLY_SPEED * dt
+    player.vy = 0
+    player.onGround = false
+  } else if (descend) {
+    player.y -= FLY_SPEED * dt
+    player.vy = 0
+    player.onGround = false
+  } else if (player.y < floorY - 1e-3) {
+    // Below the world: hover in place
+    player.vy = 0
+    player.onGround = false
+  } else {
+    // Gravity & Ground Clamping
+    if (keys.has('Space') && player.onGround) {
+      player.vy = leftShift ? JUMP_V_HACK : JUMP_V
+      player.onGround = false
+    }
+    player.vy = Math.max(-MAX_FALL, player.vy - GRAVITY * dt)
+    const ny = player.y + player.vy * dt
+
+    if (player.vy <= 0) {
+      // Falling
+      if (player.y >= floorY && ny <= floorY) {
+        player.y = floorY; player.vy = 0; player.onGround = true
+      } else {
+        const ground = groundBelow(player.x, ny, player.z)
+        if (ground !== null && ny <= ground && player.y >= ground - 0.01) {
+          player.y = ground; player.vy = 0; player.onGround = true
+        } else {
+          player.y = ny; player.onGround = false
+        }
+      }
+    } else {
+      // Rising
+      if (ceilingAbove(player.x, ny, player.z)) {
+        player.vy = 0
+      } else {
+        player.y = ny
+      }
+    }
+  }
+
+  // --- sync avatar mesh ---
+  avatar.position.set(player.x, player.y, player.z)
+  avatar.rotation.y = player.yaw
+
+  // --- third-person camera: fixed offset behind and above the player ---
+  const cp = Math.cos(player.pitch)
+  const sp = Math.sin(player.pitch)
+  const cam = viewer.camera
+  cam.position.set(
+    player.x - f.x * CAM_OFFSET_BACK * cp,
+    player.y + CAM_OFFSET_UP - sp * CAM_OFFSET_BACK,
+    player.z - f.z * CAM_OFFSET_BACK * cp
+  )
+  cam.lookAt(
+    player.x + f.x * LOOK_AHEAD * cp,
+    player.y + EYE + sp * LOOK_AHEAD,
+    player.z + f.z * LOOK_AHEAD * cp
+  )
+
+  // Stream position back so chunk loading and bot proximity spawning track us
+  const now = performance.now()
+  if (now - lastMoveSent > 120) {
+    lastMoveSent = now
+    socket.emit('spectatorMove', { x: player.x, y: player.y, z: player.z })
+  }
+}
+
+let prev = performance.now()
+function tick () {
+  const now = performance.now()
+  const dt = Math.min(0.05, (now - prev) / 1000)
+  prev = now
+  TWEEN.update()
+  updatePlayer(dt)
+  viewer.update()
+  renderer.render(viewer.scene, viewer.camera)
+}
+function frame () { window.requestAnimationFrame(frame); tick() }
+frame()
+setInterval(() => { if (document.hidden) tick() }, 33)
+
+window.__player = player
+window.__stepDt = (dt) => updatePlayer(dt)
+
+// ---------------------------------------------------------------------------
+// Agent tracking + speech bubbles
+// ---------------------------------------------------------------------------
+const usernameToId = {}
+socket.on('entity', (e) => { if (e.username) usernameToId[e.username] = e.id })
+
+const bubbles = {}
+let anchorUsername = null
+let anchorMesh = null
+socket.on('anchorUsername', (name) => { anchorUsername = name })
+
+function makeBubbleTexture (text) {
+  const canvas = document.createElement('canvas')
+  canvas.width = 512
+  canvas.height = 128
+  const ctx = canvas.getContext('2d')
+  ctx.font = '28px sans-serif'
+  const lines = wrapText(ctx, text, 470)
+  const lineHeight = 34
+  const boxHeight = Math.min(128, lines.length * lineHeight + 24)
+  ctx.fillStyle = 'rgba(255,255,255,0.92)'
+  roundRect(ctx, 4, 4, 504, boxHeight - 8, 14)
+  ctx.fill()
+  ctx.fillStyle = '#111'
+  ctx.textBaseline = 'top'
+  lines.forEach((line, i) => ctx.fillText(line, 18, 16 + i * lineHeight))
+  const tex = new THREE.Texture(canvas)
+  tex.needsUpdate = true
+  return tex
+}
+
+function wrapText (ctx, text, maxWidth) {
+  const words = text.split(' ')
+  const lines = []
+  let line = ''
+  for (const w of words) {
+    const test = line ? line + ' ' + w : w
+    if (ctx.measureText(test).width > maxWidth && line) { lines.push(line); line = w } else { line = test }
+  }
+  if (line) lines.push(line)
+  return lines.slice(0, 3)
+}
+
+function roundRect (ctx, x, y, w, h, r) {
+  ctx.beginPath()
+  ctx.moveTo(x + r, y)
+  ctx.arcTo(x + w, y, x + w, y + h, r)
+  ctx.arcTo(x + w, y + h, x, y + h, r)
+  ctx.arcTo(x, y + h, x, y, r)
+  ctx.arcTo(x, y, x + w, y, r)
+  ctx.closePath()
+}
+
+function showBubble (username, text) {
+  const mesh = username === anchorUsername ? anchorMesh : viewer.entities.entities[usernameToId[username]]
+  if (!mesh) return
+  if (bubbles[username]) { mesh.remove(bubbles[username].sprite); clearTimeout(bubbles[username].timeout) }
+  const tex = makeBubbleTexture(text)
+  // #region DEBUG
+  debugLog('[DEBUG H1]', 'showBubble_created', { username, text: text.slice(0, 20), hasDepthTestFalse: true, spriteY: 2.4 })
+  // #endregion DEBUG
+  const mat = new THREE.SpriteMaterial({ map: tex, depthTest: false })
+  const sprite = new THREE.Sprite(mat)
+  sprite.scale.set(2, 0.5, 1)
+  sprite.position.y += 2.4
+  mesh.add(sprite)
+  const timeout = setTimeout(() => { mesh.remove(sprite); delete bubbles[username] }, 8000)
+  bubbles[username] = { sprite, timeout }
+  logChat(username, text)
+}
+
+socket.on('version', (version) => {
+  if (!viewer.setVersion(version)) return false
+  viewer.listen(socket)
+
+  socket.on('position', ({ pos, addMesh }) => {
+    if (!addMesh) return
+    if (!anchorMesh) {
+      anchorMesh = new Entity('1.16.4', 'player', viewer.scene).mesh
+      viewer.scene.add(anchorMesh)
+    }
+    new TWEEN.Tween(anchorMesh.position).to({ x: pos.x, y: pos.y, z: pos.z }, 50).start()
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Chat bridge
+// ---------------------------------------------------------------------------
+const CHAT_WS_PORT = window.CHAT_WS_PORT || 3001
+const chatWs = new WebSocket(`ws://${window.location.hostname}:${CHAT_WS_PORT}`)
+
+chatWs.addEventListener('message', (ev) => {
+  const data = JSON.parse(ev.data)
+  if (data.type === 'speak') showBubble(data.agent, data.text)
+  if (data.type === 'decision') logDecision(data)
+})
+
+function logChat (agent, text) {
+  const el = document.getElementById('chat-log')
+  const row = document.createElement('div')
+  row.className = 'chat-row'
+  row.innerHTML = `<strong>${escapeHtml(agent)}:</strong> ${escapeHtml(text)}`
+  el.appendChild(row)
+  el.scrollTop = el.scrollHeight
+}
+
+function logDecision (d) {
+  const el = document.getElementById('decision-log')
+  const row = document.createElement('div')
+  row.className = 'decision-row'
+  row.innerHTML = `<span class="agent">${escapeHtml(d.agent)}</span> → <span class="goal">${escapeHtml(d.goal)}</span> <span class="reason">(${escapeHtml(d.reason)})</span>`
+  el.appendChild(row)
+  el.scrollTop = el.scrollHeight
+  while (el.children.length > 50) el.removeChild(el.firstChild)
+}
+
+function escapeHtml (s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+}
+
+const form = document.getElementById('chat-form')
+const select = document.getElementById('chat-target')
+const input = document.getElementById('chat-input')
+form.addEventListener('submit', (e) => {
+  e.preventDefault()
+  const text = input.value.trim()
+  if (!text) return
+  chatWs.send(JSON.stringify({ target: select.value, text }))
+  logChat('You → ' + select.value, text)
+  input.value = ''
+})

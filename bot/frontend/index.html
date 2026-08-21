@@ -1,0 +1,53 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>LLM Society</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; font-family: -apple-system, sans-serif; background: #000; }
+  #viewer-canvas-slot { position: absolute; inset: 0; }
+  #viewer-canvas-slot canvas { display: block; }
+  #panel {
+    position: absolute; top: 0; right: 0; width: 340px; height: 100%;
+    background: rgba(20,20,24,0.88); color: #eee; display: flex; flex-direction: column;
+    box-sizing: border-box; padding: 12px; gap: 10px; backdrop-filter: blur(4px);
+  }
+  #panel h2 { margin: 4px 0; font-size: 15px; color: #9ad; }
+  #decision-log, #chat-log { flex: 1; overflow-y: auto; font-size: 12px; border: 1px solid #333; border-radius: 6px; padding: 6px; background: rgba(0,0,0,0.3); }
+  #decision-log { flex: 1.2; }
+  #chat-log { flex: 1; }
+  .decision-row { margin-bottom: 4px; line-height: 1.4; }
+  .decision-row .agent { color: #7cf; font-weight: 600; }
+  .decision-row .goal { color: #fc7; }
+  .decision-row .reason { color: #999; }
+  .chat-row { margin-bottom: 4px; }
+  #chat-form { display: flex; gap: 6px; }
+  #chat-target { flex: 0 0 90px; }
+  #chat-input { flex: 1; }
+  select, input, button { background: #222; color: #eee; border: 1px solid #444; border-radius: 4px; padding: 6px; }
+  button { cursor: pointer; }
+  button:hover { background: #333; }
+</style>
+</head>
+<body>
+  <div id="viewer-canvas-slot"></div>
+  <div id="panel">
+    <h2>Agent decisions</h2>
+    <div id="decision-log"></div>
+    <h2>Chat</h2>
+    <div id="chat-log"></div>
+    <form id="chat-form">
+      <select id="chat-target">
+        <option>Farmhand</option>
+        <option>Chatty</option>
+        <option>Digger</option>
+        <option>Builder</option>
+        <option>Ranger</option>
+      </select>
+      <input id="chat-input" type="text" placeholder="Say something...">
+      <button type="submit">Send</button>
+    </form>
+  </div>
+  <script src="bubbles.js"></script>
+</body>
+</html>

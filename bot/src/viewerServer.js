@@ -1,0 +1,88 @@
+// Express + Socket.IO server streaming world & entity state to the browser.
+// Serves our frontend/ (custom Shell Shockers 3D viewer + speech bubbles + chat)
+// and prismarine-viewer's public assets from the same origin.
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import express from "express";
+import http from "node:http";
+import { Server as SocketIOServer } from "socket.io";
+import vec3 from "vec3";
+import prismarineViewerLib from "prismarine-viewer/viewer/index.js";
+const { WorldView } = prismarineViewerLib;
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const PRISMARINE_PUBLIC = path.join(
+  __dirname,
+  "..",
+  "node_modules",
+  "prismarine-viewer",
+  "public"
+);
+const OUR_FRONTEND = path.join(__dirname, "..", "frontend");
+
+export function startViewerServer(bot, { port, viewDistance = 8, solids = null, floorY = 64, center = null, spawn = null, onPlayerMove = null }) {
+  const app = express();
+  const server = http.createServer(app);
+  const io = new SocketIOServer(server, { path: "/socket.io", perMessageDeflate: { threshold: 1024 }, maxHttpBufferSize: 5e7 });
+
+  // Priority static files
+  app.use(express.static(OUR_FRONTEND));
+  app.get("/bubbles.js", (req, res) => res.sendFile(path.join(OUR_FRONTEND, "dist", "bubbles.js")));
+  app.use(express.static(PRISMARINE_PUBLIC));
+
+  let currentBot = bot;
+  const active = new Set(); // { socket, worldView, boundBot, botPosition }
+
+  function attach(socket) {
+    const boundBot = currentBot;
+    socket.emit("version", boundBot.version);
+    socket.emit("anchorUsername", boundBot.username);
+
+    // Ship the full solid-block set and floor height for client-side AABB collision
+    if (solids) socket.emit("solids", solids);
+    socket.emit("worldMeta", { floorY, spawn });
+
+    // Anchor chunk streaming at monument center
+    const anchor = center ? vec3(center.x, center.y, center.z) : boundBot.entity.position;
+    const worldView = new WorldView(boundBot.world, viewDistance, anchor, socket);
+    worldView.init(anchor);
+
+    function botPosition() {
+      socket.emit("position", { pos: boundBot.entity.position, yaw: boundBot.entity.yaw, addMesh: true });
+    }
+
+    boundBot.on("move", botPosition);
+    worldView.listenToBot(boundBot);
+
+    const entry = { socket, worldView, boundBot, botPosition };
+    active.add(entry);
+
+    // Forward player position from client back to main harness
+    if (onPlayerMove) {
+      socket.on("spectatorMove", (pos) => onPlayerMove(pos));
+    }
+
+    socket.on("disconnect", () => {
+      boundBot.removeListener("move", botPosition);
+      worldView.removeListenersFromBot(boundBot);
+      active.delete(entry);
+    });
+  }
+
+  io.on("connection", attach);
+
+  function rebind(newBot) {
+    const stale = [...active];
+    for (const entry of stale) {
+      entry.boundBot.removeListener("move", entry.botPosition);
+      entry.worldView.removeListenersFromBot(entry.boundBot);
+      active.delete(entry);
+    }
+    currentBot = newBot;
+    for (const { socket } of stale) attach(socket);
+    console.log(`[viewer] rebound ${stale.length} live connection(s) to the new anchor bot`);
+  }
+
+  server.listen(port, () => console.log(`Viewer live at http://localhost:${port}`));
+  return { server, rebind };
+}

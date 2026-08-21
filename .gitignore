@@ -1,0 +1,13 @@
+vendor/
+node_modules/
+server/world/
+server/world_nether/
+server/world_the_end/
+server/logs/
+server/*.jar
+server/cache/
+server/libraries/
+server/versions/
+logs/*.jsonl
+.env
+server/.rcon-password

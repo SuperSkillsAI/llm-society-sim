@@ -1,0 +1,32 @@
+[
+  {
+    "name": "Farmhand",
+    "specialty": "farming",
+    "skills": ["farm", "gather_wood", "eat", "chat", "wander", "build"],
+    "startItems": ["wheat_seeds"]
+  },
+  {
+    "name": "Chatty",
+    "specialty": "socializing",
+    "skills": ["chat", "trade", "wander", "eat", "build"],
+    "startItems": ["emerald"]
+  },
+  {
+    "name": "Digger",
+    "specialty": "mining",
+    "skills": ["mine", "gather_wood", "eat", "chat", "wander", "build"],
+    "startItems": ["wooden_pickaxe"]
+  },
+  {
+    "name": "Builder",
+    "specialty": "construction",
+    "skills": ["build", "gather_wood", "eat", "chat", "wander"],
+    "startItems": ["oak_planks"]
+  },
+  {
+    "name": "Ranger",
+    "specialty": "exploring",
+    "skills": ["wander", "gather_wood", "eat", "chat", "trade", "build"],
+    "startItems": ["compass"]
+  }
+]
