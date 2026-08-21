@@ -217,13 +217,17 @@ function updatePlayer (dt) {
     player.vy = 0
     player.onGround = false
   } else if (descend) {
-    player.y -= FLY_SPEED * dt
-    player.vy = 0
-    player.onGround = false
-  } else if (player.y < floorY - 1e-3) {
-    // Below the world: hover in place
-    player.vy = 0
-    player.onGround = false
+    const ground = groundBelow(player.x, player.y, player.z) ?? floorY
+    const targetY = player.y - FLY_SPEED * dt
+    if (targetY <= ground) {
+      player.y = ground
+      player.vy = 0
+      player.onGround = true
+    } else {
+      player.y = targetY
+      player.vy = 0
+      player.onGround = false
+    }
   } else {
     // Gravity & Ground Clamping
     if (keys.has('Space') && player.onGround) {
@@ -235,15 +239,14 @@ function updatePlayer (dt) {
 
     if (player.vy <= 0) {
       // Falling
-      if (player.y >= floorY && ny <= floorY) {
-        player.y = floorY; player.vy = 0; player.onGround = true
+      const ground = groundBelow(player.x, ny, player.z) ?? floorY
+      if (ny <= ground) {
+        player.y = ground
+        player.vy = 0
+        player.onGround = true
       } else {
-        const ground = groundBelow(player.x, ny, player.z)
-        if (ground !== null && ny <= ground && player.y >= ground - 0.01) {
-          player.y = ground; player.vy = 0; player.onGround = true
-        } else {
-          player.y = ny; player.onGround = false
-        }
+        player.y = ny
+        player.onGround = false
       }
     } else {
       // Rising
