@@ -57,9 +57,14 @@ export function startViewerServer(bot, { port, viewDistance = 8, solids = null, 
     const entry = { socket, worldView, boundBot, botPosition };
     active.add(entry);
 
-    // Forward player position from client back to main harness
+    // Forward player position from client back to main harness & stream new chunks
     if (onPlayerMove) {
-      socket.on("spectatorMove", (pos) => onPlayerMove(pos));
+      socket.on("spectatorMove", (pos) => {
+        onPlayerMove(pos);
+        if (worldView && pos) {
+          worldView.updatePosition(vec3(pos.x, pos.y, pos.z));
+        }
+      });
     }
 
     socket.on("disconnect", () => {

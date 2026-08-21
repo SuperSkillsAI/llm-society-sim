@@ -151,12 +151,28 @@ function flee(bot, hostile, beginPath) {
   beginPath(new pfGoals.GoalNearXZ(away.x, away.z, 2));
 }
 
-// Pick a random point 4–8 blocks away
+// Pick a lively wander point near the plaza / player area
 function wander(bot, beginPath) {
   const p = bot.entity.position;
-  const angle = Math.random() * Math.PI * 2;
-  const dist = 4 + Math.random() * 4; // 4–8 blocks
-  beginPath(new pfGoals.GoalNearXZ(p.x + Math.cos(angle) * dist, p.z + Math.sin(angle) * dist, 2));
+  const originX = -52;
+  const originZ = 36;
+  const distFromCenter = Math.hypot(p.x - originX, p.z - originZ);
+
+  let targetX, targetZ;
+  if (distFromCenter > 20) {
+    // Steer back towards plaza center if wandered too far
+    const angle = Math.atan2(originZ - p.z, originX - p.x) + (Math.random() - 0.5) * 0.5;
+    const dist = 3 + Math.random() * 4;
+    targetX = p.x + Math.cos(angle) * dist;
+    targetZ = p.z + Math.sin(angle) * dist;
+  } else {
+    // Local wander in plaza
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 3 + Math.random() * 4;
+    targetX = p.x + Math.cos(angle) * dist;
+    targetZ = p.z + Math.sin(angle) * dist;
+  }
+  beginPath(new pfGoals.GoalNearXZ(targetX, targetZ, 2));
 }
 
 function approachAndBreak(bot, block, beginPath) {

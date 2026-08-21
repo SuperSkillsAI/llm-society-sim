@@ -282,14 +282,61 @@ function updatePlayer (dt) {
   }
 }
 
+const entityPrevPositions = new Map()
+
+function animateEntityLimbs (dt) {
+  const entities = viewer.entities ? viewer.entities.entities : null
+  if (!entities) return
+
+  for (const id in entities) {
+    const obj = entities[id]
+    if (!obj || !obj.position) continue
+
+    let record = entityPrevPositions.get(obj)
+    if (!record) {
+      record = { x: obj.position.x, y: obj.position.y, z: obj.position.z, phase: Math.random() * Math.PI * 2, swing: 0 }
+      entityPrevPositions.set(obj, record)
+    }
+
+    const dx = obj.position.x - record.x
+    const dz = obj.position.z - record.z
+    const distSq = dx * dx + dz * dz
+    const isMoving = distSq > 0.00005
+
+    if (isMoving) {
+      const speed = Math.min(8, Math.sqrt(distSq) / Math.max(0.016, dt))
+      record.phase += dt * speed * 6.0
+      record.swing = Math.min(0.6, record.swing + dt * 4.0)
+    } else {
+      record.swing = Math.max(0, record.swing - dt * 4.0)
+    }
+
+    record.x = obj.position.x
+    record.y = obj.position.y
+    record.z = obj.position.z
+
+    const legSwing = Math.sin(record.phase) * record.swing
+    const armSwing = Math.sin(record.phase) * record.swing
+
+    obj.traverse((child) => {
+      if (child.isBone) {
+        if (child.name === 'rightLeg') child.rotation.x = legSwing
+        if (child.name === 'leftLeg') child.rotation.x = -legSwing
+        if (child.name === 'rightArm') child.rotation.x = -armSwing
+        if (child.name === 'leftArm') child.rotation.x = armSwing
+      }
+    })
+  }
+}
+
 let prev = performance.now()
 function tick () {
   const now = performance.now()
   const dt = Math.min(0.05, (now - prev) / 1000)
   prev = now
-  TWEEN.update()
   updatePlayer(dt)
   viewer.update()
+  animateEntityLimbs(dt)
   renderer.render(viewer.scene, viewer.camera)
 }
 function frame () { window.requestAnimationFrame(frame); tick() }

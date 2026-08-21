@@ -201,7 +201,7 @@ function spawnObserver() {
     const solids = monumentSolids();
     viewerHandle = startViewerServer(bot, {
       port: VIEWER_PORT,
-      viewDistance: 7,
+      viewDistance: 4,
       solids: solids.positions,
       floorY: floorY(),
       center: playerSpawn,
