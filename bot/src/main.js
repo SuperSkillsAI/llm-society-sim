@@ -14,7 +14,7 @@ const PORT = Number(process.env.MC_PORT || 25565);
 const VIEWER_PORT = Number(process.env.VIEWER_PORT || 3000);
 const CHAT_WS_PORT = Number(process.env.CHAT_WS_PORT || 3001);
 
-const BOT_COUNT = 20;
+const BOT_COUNT = 5;
 const SPAWN_DELAY = 350; // ms between each bot login
 const MAX_RETRIES = 3;
 
@@ -103,10 +103,10 @@ async function placeAgent(username, index) {
   let x, y, z, where;
   if (havePlayerPos) {
     const angle = Math.random() * Math.PI * 2;
-    const dist = 2 + Math.random() * 4; // 2–6 blocks from player
-    x = Math.floor(playerPos.x + Math.cos(angle) * dist);
-    y = Math.floor(playerPos.y);
-    z = Math.floor(playerPos.z + Math.sin(angle) * dist);
+    const dist = 1.5 + Math.random() * 2.5; // 1.5–4.0 blocks from player
+    const x = Number((playerPos.x + Math.cos(angle) * dist).toFixed(1));
+    const y = playerPos.y;
+    const z = Number((playerPos.z + Math.sin(angle) * dist).toFixed(1));
     where = "near player";
   } else {
     const p = surfaceSpawns[index % surfaceSpawns.length];
@@ -123,10 +123,10 @@ async function teleportAllToPlayer() {
   console.log(`[spawn] Player joined at (${playerPos.x.toFixed(1)}, ${playerPos.y.toFixed(1)}, ${playerPos.z.toFixed(1)}) — relocating all agents near player...`);
   for (const name of Object.keys(bots)) {
     const angle = Math.random() * Math.PI * 2;
-    const dist = 2 + Math.random() * 4;
-    const x = Math.floor(playerPos.x + Math.cos(angle) * dist);
-    const y = Math.floor(playerPos.y);
-    const z = Math.floor(playerPos.z + Math.sin(angle) * dist);
+    const dist = 1.5 + Math.random() * 2.5; // 1.5–4.0 blocks from player
+    const x = Number((playerPos.x + Math.cos(angle) * dist).toFixed(1));
+    const y = playerPos.y;
+    const z = Number((playerPos.z + Math.sin(angle) * dist).toFixed(1));
     await rcon.send(`tp ${name} ${x} ${y} ${z}`).catch(() => {});
   }
 }
