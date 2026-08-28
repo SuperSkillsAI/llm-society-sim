@@ -1,14 +1,33 @@
 (() => {
+  var __defProp = Object.defineProperty;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
   var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
   var __require = /* @__PURE__ */ ((x) => typeof require !== "undefined" ? require : typeof Proxy !== "undefined" ? new Proxy(x, {
     get: (a, b) => (typeof require !== "undefined" ? require : a)[b]
   }) : x)(function(x) {
     if (typeof require !== "undefined") return require.apply(this, arguments);
     throw Error('Dynamic require of "' + x + '" is not supported');
   });
+  var __esm = (fn, res) => function __init() {
+    return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+  };
   var __commonJS = (cb, mod) => function __require2() {
     return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
   };
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+  var __copyProps = (to, from, except, desc) => {
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (let key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key) && key !== except)
+          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    }
+    return to;
+  };
+  var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
   // node_modules/three/build/three.js
   var require_three = __commonJS({
@@ -4213,8 +4232,8 @@
             return output;
             function extractFromCache(cache) {
               const values = [];
-              for (const key2 in cache) {
-                const data = cache[key2];
+              for (const key in cache) {
+                const data = cache[key];
                 delete data.metadata;
                 values.push(data);
               }
@@ -4609,20 +4628,20 @@
           },
           setValues: function(values) {
             if (values === void 0) return;
-            for (const key2 in values) {
-              const newValue = values[key2];
+            for (const key in values) {
+              const newValue = values[key];
               if (newValue === void 0) {
-                console.warn("THREE.Material: '" + key2 + "' parameter is undefined.");
+                console.warn("THREE.Material: '" + key + "' parameter is undefined.");
                 continue;
               }
-              if (key2 === "shading") {
+              if (key === "shading") {
                 console.warn("THREE." + this.type + ": .shading has been removed. Use the boolean .flatShading instead.");
                 this.flatShading = newValue === FlatShading ? true : false;
                 continue;
               }
-              const currentValue = this[key2];
+              const currentValue = this[key];
               if (currentValue === void 0) {
-                console.warn("THREE." + this.type + ": '" + key2 + "' is not a property of this material.");
+                console.warn("THREE." + this.type + ": '" + key + "' is not a property of this material.");
                 continue;
               }
               if (currentValue && currentValue.isColor) {
@@ -4630,7 +4649,7 @@
               } else if (currentValue && currentValue.isVector3 && newValue && newValue.isVector3) {
                 currentValue.copy(newValue);
               } else {
-                this[key2] = newValue;
+                this[key] = newValue;
               }
             }
           },
@@ -4756,8 +4775,8 @@
             if (JSON.stringify(this.userData) !== "{}") data.userData = this.userData;
             function extractFromCache(cache) {
               const values = [];
-              for (const key2 in cache) {
-                const data2 = cache[key2];
+              for (const key in cache) {
+                const data2 = cache[key];
                 delete data2.metadata;
                 values.push(data2);
               }
@@ -6060,11 +6079,11 @@
               console.warn("THREE.BufferGeometry.merge(): Overwriting original geometry, starting at offset=0. Use BufferGeometryUtils.mergeBufferGeometries() for lossless merge.");
             }
             const attributes = this.attributes;
-            for (const key2 in attributes) {
-              if (geometry.attributes[key2] === void 0) continue;
-              const attribute1 = attributes[key2];
+            for (const key in attributes) {
+              if (geometry.attributes[key] === void 0) continue;
+              const attribute1 = attributes[key];
               const attributeArray1 = attribute1.array;
-              const attribute2 = geometry.attributes[key2];
+              const attribute2 = geometry.attributes[key];
               const attributeArray2 = attribute2.array;
               const attributeOffset = attribute2.itemSize * offset;
               const length = Math.min(attributeArray2.length, attributeArray1.length - attributeOffset);
@@ -6142,8 +6161,8 @@
             if (Object.keys(this.userData).length > 0) data.userData = this.userData;
             if (this.parameters !== void 0) {
               const parameters = this.parameters;
-              for (const key2 in parameters) {
-                if (parameters[key2] !== void 0) data[key2] = parameters[key2];
+              for (const key in parameters) {
+                if (parameters[key] !== void 0) data[key] = parameters[key];
               }
               return data;
             }
@@ -6158,21 +6177,21 @@
               };
             }
             const attributes = this.attributes;
-            for (const key2 in attributes) {
-              const attribute = attributes[key2];
-              data.data.attributes[key2] = attribute.toJSON(data.data);
+            for (const key in attributes) {
+              const attribute = attributes[key];
+              data.data.attributes[key] = attribute.toJSON(data.data);
             }
             const morphAttributes = {};
             let hasMorphAttributes = false;
-            for (const key2 in this.morphAttributes) {
-              const attributeArray = this.morphAttributes[key2];
+            for (const key in this.morphAttributes) {
+              const attributeArray = this.morphAttributes[key];
               const array = [];
               for (let i = 0, il = attributeArray.length; i < il; i++) {
                 const attribute = attributeArray[i];
                 array.push(attribute.toJSON(data.data));
               }
               if (array.length > 0) {
-                morphAttributes[key2] = array;
+                morphAttributes[key] = array;
                 hasMorphAttributes = true;
               }
             }
@@ -6707,8 +6726,8 @@
             data.vertexShader = this.vertexShader;
             data.fragmentShader = this.fragmentShader;
             const extensions = {};
-            for (const key2 in this.extensions) {
-              if (this.extensions[key2] === true) extensions[key2] = true;
+            for (const key in this.extensions) {
+              if (this.extensions[key] === true) extensions[key] = true;
             }
             if (Object.keys(extensions).length > 0) data.extensions = extensions;
             return data;
@@ -8315,9 +8334,9 @@
             const cachedAttributes = currentState.attributes;
             const geometryAttributes = geometry.attributes;
             let attributesNum = 0;
-            for (const key2 in geometryAttributes) {
-              const cachedAttribute = cachedAttributes[key2];
-              const geometryAttribute = geometryAttributes[key2];
+            for (const key in geometryAttributes) {
+              const cachedAttribute = cachedAttributes[key];
+              const geometryAttribute = geometryAttributes[key];
               if (cachedAttribute === void 0) return true;
               if (cachedAttribute.attribute !== geometryAttribute) return true;
               if (cachedAttribute.data !== geometryAttribute.data) return true;
@@ -8331,14 +8350,14 @@
             const cache = {};
             const attributes2 = geometry.attributes;
             let attributesNum = 0;
-            for (const key2 in attributes2) {
-              const attribute = attributes2[key2];
+            for (const key in attributes2) {
+              const attribute = attributes2[key];
               const data = {};
               data.attribute = attribute;
               if (attribute.data) {
                 data.data = attribute.data;
               }
-              cache[key2] = data;
+              cache[key] = data;
               attributesNum++;
             }
             currentState.attributes = cache;
@@ -10334,8 +10353,8 @@
           function remove(object) {
             properties.delete(object);
           }
-          function update(object, key2, value) {
-            properties.get(object)[key2] = value;
+          function update(object, key, value) {
+            properties.get(object)[key] = value;
           }
           function dispose() {
             properties = /* @__PURE__ */ new WeakMap();
@@ -16132,12 +16151,12 @@
                 }
               }
             }
-            for (const key2 in edgeData) {
-              if (edgeData[key2]) {
+            for (const key in edgeData) {
+              if (edgeData[key]) {
                 const {
                   index0,
                   index1
-                } = edgeData[key2];
+                } = edgeData[key];
                 _v0.fromBufferAttribute(positionAttr, index0);
                 _v1$1.fromBufferAttribute(positionAttr, index1);
                 vertices.push(_v0.x, _v0.y, _v0.z);
@@ -17564,9 +17583,9 @@
                     const edge2 = indices.getX(i + (j + 1) % 3);
                     edge[0] = Math.min(edge1, edge2);
                     edge[1] = Math.max(edge1, edge2);
-                    const key2 = edge[0] + "," + edge[1];
-                    if (edges[key2] === void 0) {
-                      edges[key2] = {
+                    const key = edge[0] + "," + edge[1];
+                    if (edges[key] === void 0) {
+                      edges[key] = {
                         index1: edge[0],
                         index2: edge[1]
                       };
@@ -17574,8 +17593,8 @@
                   }
                 }
               }
-              for (const key2 in edges) {
-                const e = edges[key2];
+              for (const key in edges) {
+                const e = edges[key];
                 vertex.fromBufferAttribute(position, e.index1);
                 vertices.push(vertex.x, vertex.y, vertex.z);
                 vertex.fromBufferAttribute(position, e.index2);
@@ -18178,40 +18197,40 @@
           },
           // function for parsing AOS keyframe formats
           flattenJSON: function(jsonKeys, times, values, valuePropertyName) {
-            let i = 1, key2 = jsonKeys[0];
-            while (key2 !== void 0 && key2[valuePropertyName] === void 0) {
-              key2 = jsonKeys[i++];
+            let i = 1, key = jsonKeys[0];
+            while (key !== void 0 && key[valuePropertyName] === void 0) {
+              key = jsonKeys[i++];
             }
-            if (key2 === void 0) return;
-            let value = key2[valuePropertyName];
+            if (key === void 0) return;
+            let value = key[valuePropertyName];
             if (value === void 0) return;
             if (Array.isArray(value)) {
               do {
-                value = key2[valuePropertyName];
+                value = key[valuePropertyName];
                 if (value !== void 0) {
-                  times.push(key2.time);
+                  times.push(key.time);
                   values.push.apply(values, value);
                 }
-                key2 = jsonKeys[i++];
-              } while (key2 !== void 0);
+                key = jsonKeys[i++];
+              } while (key !== void 0);
             } else if (value.toArray !== void 0) {
               do {
-                value = key2[valuePropertyName];
+                value = key[valuePropertyName];
                 if (value !== void 0) {
-                  times.push(key2.time);
+                  times.push(key.time);
                   value.toArray(values, values.length);
                 }
-                key2 = jsonKeys[i++];
-              } while (key2 !== void 0);
+                key = jsonKeys[i++];
+              } while (key !== void 0);
             } else {
               do {
-                value = key2[valuePropertyName];
+                value = key[valuePropertyName];
                 if (value !== void 0) {
-                  times.push(key2.time);
+                  times.push(key.time);
                   values.push(value);
                 }
-                key2 = jsonKeys[i++];
-              } while (key2 !== void 0);
+                key = jsonKeys[i++];
+              } while (key !== void 0);
             }
           },
           subclip: function(sourceClip, name, startFrame, endFrame, fps = 30) {
@@ -18997,16 +19016,16 @@
         const Cache = {
           enabled: false,
           files: {},
-          add: function(key2, file) {
+          add: function(key, file) {
             if (this.enabled === false) return;
-            this.files[key2] = file;
+            this.files[key] = file;
           },
-          get: function(key2) {
+          get: function(key) {
             if (this.enabled === false) return;
-            return this.files[key2];
+            return this.files[key];
           },
-          remove: function(key2) {
-            delete this.files[key2];
+          remove: function(key) {
+            delete this.files[key];
           },
           clear: function() {
             this.files = {};
@@ -21221,8 +21240,8 @@
             if (json.vertexShader !== void 0) material.vertexShader = json.vertexShader;
             if (json.fragmentShader !== void 0) material.fragmentShader = json.fragmentShader;
             if (json.extensions !== void 0) {
-              for (const key2 in json.extensions) {
-                material.extensions[key2] = json.extensions[key2];
+              for (const key in json.extensions) {
+                material.extensions[key] = json.extensions[key];
               }
             }
             if (json.shading !== void 0) material.flatShading = json.shading === 1;
@@ -21390,8 +21409,8 @@
               geometry.setIndex(new BufferAttribute(typedArray, 1));
             }
             const attributes = json.data.attributes;
-            for (const key2 in attributes) {
-              const attribute = attributes[key2];
+            for (const key in attributes) {
+              const attribute = attributes[key];
               let bufferAttribute;
               if (attribute.isInterleavedBufferAttribute) {
                 const interleavedBuffer = getInterleavedBuffer(json.data, attribute.data);
@@ -21407,12 +21426,12 @@
                 bufferAttribute.updateRange.offset = attribute.updateRange.offset;
                 bufferAttribute.updateRange.count = attribute.updateRange.count;
               }
-              geometry.setAttribute(key2, bufferAttribute);
+              geometry.setAttribute(key, bufferAttribute);
             }
             const morphAttributes = json.data.morphAttributes;
             if (morphAttributes) {
-              for (const key2 in morphAttributes) {
-                const attributeArray = morphAttributes[key2];
+              for (const key in morphAttributes) {
+                const attributeArray = morphAttributes[key];
                 const array = [];
                 for (let i = 0, il = attributeArray.length; i < il; i++) {
                   const attribute = attributeArray[i];
@@ -21427,7 +21446,7 @@
                   if (attribute.name !== void 0) bufferAttribute.name = attribute.name;
                   array.push(bufferAttribute);
                 }
-                geometry.morphAttributes[key2] = array;
+                geometry.morphAttributes[key] = array;
               }
             }
             const morphTargetsRelative = json.data.morphTargetsRelative;
@@ -22141,7 +22160,7 @@
             const subPaths = this.subPaths;
             if (subPaths.length === 0) return [];
             if (noHoles === true) return toShapesNoHoles(subPaths);
-            let solid2, tmpPath, tmpShape;
+            let solid, tmpPath, tmpShape;
             const shapes = [];
             if (subPaths.length === 1) {
               tmpPath = subPaths[0];
@@ -22162,9 +22181,9 @@
             for (let i = 0, l = subPaths.length; i < l; i++) {
               tmpPath = subPaths[i];
               tmpPoints = tmpPath.getPoints();
-              solid2 = isClockWise(tmpPoints);
-              solid2 = isCCW ? !solid2 : solid2;
-              if (solid2) {
+              solid = isClockWise(tmpPoints);
+              solid = isCCW ? !solid : solid;
+              if (solid) {
                 if (!holesFirst && newShapes[mainIdx]) mainIdx++;
                 newShapes[mainIdx] = {
                   s: new Shape(),
@@ -28900,11 +28919,11 @@
         }
         if (arguments.length === 0) {
           var keys2 = Object.keys(events);
-          var key2;
+          var key;
           for (i = 0; i < keys2.length; ++i) {
-            key2 = keys2[i];
-            if (key2 === "removeListener") continue;
-            this.removeAllListeners(key2);
+            key = keys2[i];
+            if (key === "removeListener") continue;
+            this.removeAllListeners(key);
           }
           this.removeAllListeners("removeListener");
           this._events = /* @__PURE__ */ Object.create(null);
@@ -29155,13 +29174,13 @@
           }
           for (let y = 0; y < 256; y += 16) {
             this.setSectionDirty(new Vec3(x, y, z), false);
-            const key2 = `${x},${y},${z}`;
-            const mesh = this.sectionMeshs[key2];
+            const key = `${x},${y},${z}`;
+            const mesh = this.sectionMeshs[key];
             if (mesh) {
               this.scene.remove(mesh);
               dispose3(mesh);
             }
-            delete this.sectionMeshs[key2];
+            delete this.sectionMeshs[key];
           }
         }
         setBlockStateId(pos, stateId) {
@@ -52747,8 +52766,8 @@
       PACKET_TYPES["noop"] = "6";
       var PACKET_TYPES_REVERSE = /* @__PURE__ */ Object.create(null);
       exports.PACKET_TYPES_REVERSE = PACKET_TYPES_REVERSE;
-      Object.keys(PACKET_TYPES).forEach((key2) => {
-        PACKET_TYPES_REVERSE[PACKET_TYPES[key2]] = key2;
+      Object.keys(PACKET_TYPES).forEach((key) => {
+        PACKET_TYPES_REVERSE[PACKET_TYPES[key]] = key;
       });
       var ERROR_PACKET = { type: "error", data: "parser error" };
       exports.ERROR_PACKET = ERROR_PACKET;
@@ -53103,8 +53122,8 @@
         if (obj) return mixin(obj);
       }
       function mixin(obj) {
-        for (var key2 in Emitter.prototype) {
-          obj[key2] = Emitter.prototype[key2];
+        for (var key in Emitter.prototype) {
+          obj[key] = Emitter.prototype[key];
         }
         return obj;
       }
@@ -53419,8 +53438,8 @@
         createDebug.enabled = enabled;
         createDebug.humanize = require_ms();
         createDebug.destroy = destroy;
-        Object.keys(env).forEach((key2) => {
-          createDebug[key2] = env[key2];
+        Object.keys(env).forEach((key) => {
+          createDebug[key] = env[key];
         });
         createDebug.names = [];
         createDebug.skips = [];
@@ -55448,8 +55467,8 @@
         if (obj.toJSON && typeof obj.toJSON === "function" && arguments.length === 1) {
           return hasBinary(obj.toJSON(), true);
         }
-        for (const key2 in obj) {
-          if (Object.prototype.hasOwnProperty.call(obj, key2) && hasBinary(obj[key2])) {
+        for (const key in obj) {
+          if (Object.prototype.hasOwnProperty.call(obj, key) && hasBinary(obj[key])) {
             return true;
           }
         }
@@ -55492,9 +55511,9 @@
             return _deconstructPacket(data.toJSON(), buffers, true);
           }
           const newData = {};
-          for (const key2 in data) {
-            if (Object.prototype.hasOwnProperty.call(data, key2)) {
-              newData[key2] = _deconstructPacket(data[key2], buffers);
+          for (const key in data) {
+            if (Object.prototype.hasOwnProperty.call(data, key)) {
+              newData[key] = _deconstructPacket(data[key], buffers);
             }
           }
           return newData;
@@ -55521,9 +55540,9 @@
             data[i] = _reconstructPacket(data[i], buffers);
           }
         } else if (typeof data === "object") {
-          for (const key2 in data) {
-            if (Object.prototype.hasOwnProperty.call(data, key2)) {
-              data[key2] = _reconstructPacket(data[key2], buffers);
+          for (const key in data) {
+            if (Object.prototype.hasOwnProperty.call(data, key)) {
+              data[key] = _reconstructPacket(data[key], buffers);
             }
           }
         }
@@ -57206,6 +57225,245 @@
     }
   });
 
+  // frontend/solid_bitset.json
+  var solid_bitset_default;
+  var init_solid_bitset = __esm({
+    "frontend/solid_bitset.json"() {
+      solid_bitset_default = { maxState: 27865, solidB64: "/v//HwAAAAAAACAAAADA//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8HAAAAAAD4f8D///////8DAADA//////////////////////////////////////////8/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPD//////////////////wEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB7g/x8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADg//////////8fAAD+////////////AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP7//////////////wEAAPj/////////BwCABwAAAADg//8AAP//////B/n//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////z8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMD///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////9/+P/v/////////////////38AAAAAAAAAAAAAAAAAAAAAAID//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////wMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P//////////////////////////////////////////////////PwAAAMD//////////////////////38AAID//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////z8AAADA/////////////////////////////////////////////////////////wMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwP/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////P/0D/////+/////////////////////////////////8fAAAA////AwAAAAAAAAAAAAAAAAAA/N//h///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////D/9f/r8AAAAAAACA/x/+////////////////////////////////////////////////////////////////////AQAAAAAA/v///////////////////wEAAAAAAAAAAAD+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////AQAA+P//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////9///////////////////////////////////////////////////////////////////////////////HwAAAAAAAAAAAAAAAAAAAOD/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////PwAAAAAAAOAAAP////8BAAD4//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////3///////////////////////////////////////////8PAw==", slabB64: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD4AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P///wP8////A/z///8D/P///wP8////A/z///8D/P///wMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYhgEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYhmEYhmEYhmEYhmEYhmEYhmEYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAhmEYhmEYhmEYBgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8P//////////////////////////////////////////////////////////////////////////////DwAAAAAAAAAAAAAAAAAAAIB/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGIZhAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYhmEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAA==" };
+    }
+  });
+
+  // frontend/collision.js
+  var collision_exports = {};
+  __export(collision_exports, {
+    ChunkWorld: () => ChunkWorld,
+    WorldCollision: () => WorldCollision,
+    isBottomSlab: () => isBottomSlab,
+    isSolidState: () => isSolidState,
+    packKey: () => packKey
+  });
+  function base64ToUint8Array(base64) {
+    if (typeof atob === "function") {
+      const binary = atob(base64);
+      const len = binary.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return bytes;
+    } else if (typeof Buffer !== "undefined") {
+      return new Uint8Array(Buffer.from(base64, "base64"));
+    }
+    throw new Error("No base64 decoder available");
+  }
+  function isSolidState(stateId) {
+    if (stateId <= 0) return false;
+    if (stateId > maxState) return true;
+    return (solidBytes[stateId >> 3] & 1 << (stateId & 7)) !== 0;
+  }
+  function isBottomSlab(stateId) {
+    if (stateId <= 0 || stateId > maxState) return false;
+    return (slabBytes[stateId >> 3] & 1 << (stateId & 7)) !== 0;
+  }
+  function packKey(bx, by, bz) {
+    return (bx + 1048576) * 4294967296 + (by + 2048) * 2097152 + (bz + 1048576);
+  }
+  function getFromBitArray(bitArray, index) {
+    const valuesPerLong = bitArray.valuesPerLong;
+    const bitsPerValue = bitArray.bitsPerValue;
+    const valueMask = bitArray.valueMask;
+    const data = bitArray.data;
+    const startLongIndex = Math.floor(index / valuesPerLong);
+    const indexInLong = (index - startLongIndex * valuesPerLong) * bitsPerValue;
+    if (indexInLong >= 32) {
+      const indexInStartLong2 = indexInLong - 32;
+      const startLong2 = data[startLongIndex * 2 + 1];
+      return startLong2 >>> indexInStartLong2 & valueMask;
+    }
+    const startLong = data[startLongIndex * 2];
+    const indexInStartLong = indexInLong;
+    let result = startLong >>> indexInStartLong;
+    const endBitOffset = indexInStartLong + bitsPerValue;
+    if (endBitOffset > 32) {
+      const endLong = data[startLongIndex * 2 + 1];
+      result |= endLong << 32 - indexInStartLong;
+    }
+    return result & valueMask;
+  }
+  function getBlockStateFromSection(container, localX, localY, localZ) {
+    const index = localY << 8 | localZ << 4 | localX;
+    if (container.type === "single") return container.value ?? 0;
+    if (container.type === "indirect") {
+      const bitArrayData = typeof container.data === "string" ? JSON.parse(container.data) : container.data;
+      const val = getFromBitArray(bitArrayData, index);
+      return container.palette ? container.palette[val] ?? 0 : 0;
+    }
+    if (container.type === "direct") {
+      const bitArrayData = typeof container.data === "string" ? JSON.parse(container.data) : container.data;
+      return getFromBitArray(bitArrayData, index);
+    }
+    return 0;
+  }
+  var maxState, solidBytes, slabBytes, ChunkWorld, WorldCollision;
+  var init_collision = __esm({
+    "frontend/collision.js"() {
+      init_solid_bitset();
+      maxState = solid_bitset_default.maxState || 27865;
+      solidBytes = base64ToUint8Array(solid_bitset_default.solidB64);
+      slabBytes = base64ToUint8Array(solid_bitset_default.slabB64);
+      ChunkWorld = class {
+        constructor() {
+          this.chunks = /* @__PURE__ */ new Map();
+        }
+        addChunk(x, z, chunkData) {
+          try {
+            const obj = typeof chunkData === "string" ? JSON.parse(chunkData) : chunkData;
+            if (!obj || !obj.sections) return;
+            const minY = obj.minY ?? -64;
+            const worldHeight = obj.worldHeight ?? 384;
+            const sections = [];
+            for (let i = 0; i < obj.sections.length; i++) {
+              const sRaw = obj.sections[i];
+              if (!sRaw) continue;
+              const s = typeof sRaw === "string" ? JSON.parse(sRaw) : sRaw;
+              if (!s.data) continue;
+              const d = typeof s.data === "string" ? JSON.parse(s.data) : s.data;
+              sections[i] = {
+                solidBlockCount: s.solidBlockCount,
+                container: d
+              };
+            }
+            this.chunks.set(`${x},${z}`, { minY, worldHeight, sections });
+          } catch (e) {
+            console.warn("[collision] error parsing chunk", x, z, e);
+          }
+        }
+        removeChunk(x, z) {
+          this.chunks.delete(`${x},${z}`);
+        }
+        getBlockStateId(bx, by, bz) {
+          const chunkX = Math.floor(bx / 16) * 16;
+          const chunkZ = Math.floor(bz / 16) * 16;
+          const chunk = this.chunks.get(`${chunkX},${chunkZ}`);
+          if (!chunk) return null;
+          const secIndex = Math.floor((by - chunk.minY) / 16);
+          if (secIndex < 0 || secIndex >= chunk.sections.length) return 0;
+          const sec = chunk.sections[secIndex];
+          if (!sec || sec.solidBlockCount === 0) return 0;
+          return getBlockStateFromSection(sec.container, bx & 15, by & 15, bz & 15);
+        }
+      };
+      WorldCollision = class {
+        constructor() {
+          this.solids = /* @__PURE__ */ new Set();
+          this.blockOverrides = /* @__PURE__ */ new Map();
+          this.chunkWorld = new ChunkWorld();
+          this.floorY = 64;
+          this.haveWorld = false;
+        }
+        loadSolids(buf) {
+          const arr = new Int16Array(buf.buffer ?? buf);
+          for (let i = 0; i < arr.length; i += 3) {
+            this.solids.add(packKey(arr[i], arr[i + 1], arr[i + 2]));
+          }
+          this.haveWorld = true;
+        }
+        addChunk(x, z, chunk) {
+          this.chunkWorld.addChunk(x, z, chunk);
+          this.haveWorld = true;
+        }
+        removeChunk(x, z) {
+          this.chunkWorld.removeChunk(x, z);
+        }
+        setBlockUpdate(pos, stateId) {
+          const k = packKey(Math.floor(pos.x), Math.floor(pos.y), Math.floor(pos.z));
+          this.blockOverrides.set(k, stateId);
+        }
+        getBlockBounds(bx, by, bz) {
+          bx = Math.floor(bx);
+          by = Math.floor(by);
+          bz = Math.floor(bz);
+          const k = packKey(bx, by, bz);
+          if (this.blockOverrides.has(k)) {
+            const stateId2 = this.blockOverrides.get(k);
+            if (!isSolidState(stateId2)) return null;
+            const top2 = isBottomSlab(stateId2) ? 0.5 : 1;
+            return [bx, by, bz, bx + 1, by + top2, bz + 1];
+          }
+          if (this.solids.has(k)) {
+            return [bx, by, bz, bx + 1, by + 1, bz + 1];
+          }
+          const stateId = this.chunkWorld.getBlockStateId(bx, by, bz);
+          if (stateId === null || stateId === 0 || !isSolidState(stateId)) return null;
+          const top = isBottomSlab(stateId) ? 0.5 : 1;
+          return [bx, by, bz, bx + 1, by + top, bz + 1];
+        }
+        isSolid(bx, by, bz) {
+          return this.getBlockBounds(bx, by, bz) !== null;
+        }
+        collidesAt(x, y, z, pw = 0.3, ph = 1.8) {
+          const px0 = x - pw, px1 = x + pw;
+          const py0 = y, py1 = y + ph;
+          const pz0 = z - pw, pz1 = z + pw;
+          const bx0 = Math.floor(px0), bx1 = Math.floor(px1 - 1e-5);
+          const by0 = Math.floor(py0), by1 = Math.floor(py1 - 1e-5);
+          const bz0 = Math.floor(pz0), bz1 = Math.floor(pz1 - 1e-5);
+          for (let bx = bx0; bx <= bx1; bx++) {
+            for (let bz = bz0; bz <= bz1; bz++) {
+              for (let by = by0; by <= by1; by++) {
+                const b = this.getBlockBounds(bx, by, bz);
+                if (!b) continue;
+                if (px1 > b[0] + 1e-5 && px0 < b[3] - 1e-5 && py1 > b[1] + 1e-5 && py0 < b[4] - 1e-5 && pz1 > b[2] + 1e-5 && pz0 < b[5] - 1e-5) {
+                  return true;
+                }
+              }
+            }
+          }
+          return false;
+        }
+        groundBelow(x, y, z, maxDrop = 64, pw = 0.3) {
+          const px0 = x - pw, px1 = x + pw;
+          const pz0 = z - pw, pz1 = z + pw;
+          const bx0 = Math.floor(px0), bx1 = Math.floor(px1 - 1e-5);
+          const bz0 = Math.floor(pz0), bz1 = Math.floor(pz1 - 1e-5);
+          const startBY = Math.floor(y + 0.05);
+          let best = -Infinity;
+          for (let bx = bx0; bx <= bx1; bx++) {
+            for (let bz = bz0; bz <= bz1; bz++) {
+              for (let by = startBY; by >= startBY - maxDrop; by--) {
+                const b = this.getBlockBounds(bx, by, bz);
+                if (!b) continue;
+                if (b[4] <= y + 0.05) {
+                  if (b[4] > best) best = b[4];
+                  break;
+                }
+              }
+            }
+          }
+          return best === -Infinity ? null : best;
+        }
+        ceilingAbove(x, y, z, ph = 1.8, pw = 0.3) {
+          const px0 = x - pw, px1 = x + pw;
+          const pz0 = z - pw, pz1 = z + pw;
+          const bx0 = Math.floor(px0), bx1 = Math.floor(px1 - 1e-5);
+          const bz0 = Math.floor(pz0), bz1 = Math.floor(pz1 - 1e-5);
+          const headY = y + ph;
+          for (let bx = bx0; bx <= bx1; bx++) {
+            for (let bz = bz0; bz <= bz1; bz++) {
+              for (let by = Math.floor(headY - 1e-5); by <= Math.floor(headY + 0.2); by++) {
+                const b = this.getBlockBounds(bx, by, bz);
+                if (b && headY > b[1] + 1e-5 && headY < b[4] + ph) {
+                  return true;
+                }
+              }
+            }
+          }
+          return false;
+        }
+      };
+    }
+  });
+
   // frontend/main.js
   globalThis.THREE = require_three();
   var TWEEN = require_tween();
@@ -57229,65 +57487,42 @@
   document.addEventListener("pointerlockchange", () => {
     crosshair.style.display = document.pointerLockElement === renderer.domElement ? "block" : "none";
   });
-  var solid = /* @__PURE__ */ new Set();
+  var { WorldCollision: WorldCollision2 } = (init_collision(), __toCommonJS(collision_exports));
+  var collisionWorld = new WorldCollision2();
   var floorY = 64;
-  var haveWorld = false;
-  function key(bx, by, bz) {
-    return ((bx + 512) * 2048 + (by + 512)) * 2048 + (bz + 512);
-  }
   socket.on("solids", (buf) => {
-    const arr = new Int16Array(buf.buffer ?? buf);
-    for (let i = 0; i < arr.length; i += 3) solid.add(key(arr[i], arr[i + 1], arr[i + 2]));
-    haveWorld = true;
-    console.log(`[collision] loaded ${solid.size} solid blocks`);
+    collisionWorld.loadSolids(buf);
+    console.log(`[collision] loaded ${collisionWorld.solids.size} solid blocks`);
   });
   socket.on("worldMeta", (m) => {
-    if (Number.isFinite(m.floorY)) floorY = m.floorY;
+    if (Number.isFinite(m.floorY)) {
+      floorY = m.floorY;
+      collisionWorld.floorY = m.floorY;
+    }
     if (m.spawn) {
       player.x = m.spawn.x;
       player.z = m.spawn.z;
       player.y = m.spawn.y;
     }
+    collisionWorld.haveWorld = true;
+  });
+  socket.on("loadChunk", ({ x, z, chunk }) => {
+    collisionWorld.addChunk(x, z, chunk);
+  });
+  socket.on("chunk", (data) => {
+    if (data && data.x !== void 0 && data.z !== void 0) {
+      collisionWorld.addChunk(data.x, data.z, data.chunk ?? data);
+    }
+  });
+  socket.on("unloadChunk", ({ x, z }) => {
+    collisionWorld.removeChunk(x, z);
+  });
+  socket.on("blockUpdate", ({ pos, stateId }) => {
+    collisionWorld.setBlockUpdate(pos, stateId);
   });
   var PW = 0.3;
   var PH = 1.8;
-  function collidesAt(x, y, z) {
-    const x0 = Math.floor(x - PW), x1 = Math.floor(x + PW - 1e-4);
-    const z0 = Math.floor(z - PW), z1 = Math.floor(z + PW - 1e-4);
-    const y0 = Math.floor(y), y1 = Math.floor(y + PH - 1e-4);
-    for (let bx = x0; bx <= x1; bx++)
-      for (let bz = z0; bz <= z1; bz++)
-        for (let by = y0; by <= y1; by++)
-          if (solid.has(key(bx, by, bz))) return true;
-    return false;
-  }
-  function groundBelow(x, y, z) {
-    const x0 = Math.floor(x - PW), x1 = Math.floor(x + PW - 1e-4);
-    const z0 = Math.floor(z - PW), z1 = Math.floor(z + PW - 1e-4);
-    const startBY = Math.floor(y - 0.01);
-    let best = -Infinity;
-    for (let bx = x0; bx <= x1; bx++) {
-      for (let bz = z0; bz <= z1; bz++) {
-        for (let by = startBY; by >= startBY - 4; by--) {
-          if (solid.has(key(bx, by, bz))) {
-            const top = by + 1;
-            if (top > best) best = top;
-            break;
-          }
-        }
-      }
-    }
-    return best === -Infinity ? null : best;
-  }
-  function ceilingAbove(x, y, z) {
-    const x0 = Math.floor(x - PW), x1 = Math.floor(x + PW - 1e-4);
-    const z0 = Math.floor(z - PW), z1 = Math.floor(z + PW - 1e-4);
-    const by = Math.floor(y + PH);
-    for (let bx = x0; bx <= x1; bx++)
-      for (let bz = z0; bz <= z1; bz++)
-        if (solid.has(key(bx, by, bz))) return true;
-    return false;
-  }
+  var MAX_STEP = 0.6;
   var player = {
     x: -52,
     y: 64,
@@ -57353,8 +57588,41 @@
     player.pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, player.pitch - e.movementY * MOUSE_SENS));
   });
   var lastMoveSent = 0;
+  function tryMoveAxis(axis, delta) {
+    if (delta === 0) return;
+    const targetX = axis === "x" ? player.x + delta : player.x;
+    const targetZ = axis === "z" ? player.z + delta : player.z;
+    if (!collisionWorld.collidesAt(targetX, player.y, targetZ, PW, PH)) {
+      if (axis === "x") player.x = targetX;
+      if (axis === "z") player.z = targetZ;
+    } else if (player.onGround) {
+      for (let step = 0.05; step <= MAX_STEP + 1e-4; step += 0.05) {
+        const stepY = player.y + step;
+        if (collisionWorld.collidesAt(player.x, stepY, player.z, PW, PH)) break;
+        if (!collisionWorld.collidesAt(targetX, stepY, targetZ, PW, PH)) {
+          const g = collisionWorld.groundBelow(targetX, stepY + 0.05, targetZ, 4, PW);
+          if (g !== null && g > player.y && g <= player.y + MAX_STEP + 1e-4) {
+            if (!collisionWorld.collidesAt(targetX, g, targetZ, PW, PH)) {
+              if (axis === "x") player.x = targetX;
+              if (axis === "z") player.z = targetZ;
+              player.y = g;
+              break;
+            }
+          }
+        }
+      }
+    }
+    if (player.onGround && player.vy <= 0) {
+      const g = collisionWorld.groundBelow(player.x, player.y + 0.05, player.z, 2, PW);
+      if (g !== null && g < player.y && g >= player.y - MAX_STEP) {
+        if (!collisionWorld.collidesAt(player.x, g, player.z, PW, PH)) {
+          player.y = g;
+        }
+      }
+    }
+  }
   function updatePlayer(dt) {
-    if (!haveWorld) return;
+    if (!collisionWorld.haveWorld) return;
     const leftShift = keys.has("ShiftLeft");
     const ascend = keys.has("ArrowUp");
     const descend = keys.has("ArrowDown");
@@ -57369,8 +57637,8 @@
     if (mlen > 0) {
       mx = mx / mlen * speed * dt;
       mz = mz / mlen * speed * dt;
-      if (!collidesAt(player.x + mx, player.y, player.z)) player.x += mx;
-      if (!collidesAt(player.x, player.y, player.z + mz)) player.z += mz;
+      tryMoveAxis("x", mx);
+      tryMoveAxis("z", mz);
     }
     if (ascend) {
       player.y += FLY_SPEED * dt;
@@ -57380,35 +57648,34 @@
       player.y -= FLY_SPEED * dt;
       player.vy = 0;
       player.onGround = false;
-    } else if (player.y < floorY - 1e-3) {
-      player.vy = 0;
-      player.onGround = false;
     } else {
       if (keys.has("Space") && player.onGround) {
         player.vy = leftShift ? JUMP_V_HACK : JUMP_V;
         player.onGround = false;
       }
-      player.vy = Math.max(-MAX_FALL, player.vy - GRAVITY * dt);
+      if (!player.onGround) {
+        player.vy = Math.max(-MAX_FALL, player.vy - GRAVITY * dt);
+      }
       const ny = player.y + player.vy * dt;
       if (player.vy <= 0) {
-        if (player.y >= floorY && ny <= floorY) {
+        const ground = collisionWorld.groundBelow(player.x, player.y + 0.05, player.z, 64, PW);
+        if (ground !== null && player.y >= ground - 0.05 && ny <= ground) {
+          player.y = ground;
+          player.vy = 0;
+          player.onGround = true;
+        } else if (floorY !== null && player.y >= floorY - 0.05 && ny <= floorY) {
           player.y = floorY;
           player.vy = 0;
           player.onGround = true;
         } else {
-          const ground = groundBelow(player.x, ny, player.z);
-          if (ground !== null && ny <= ground && player.y >= ground - 0.01) {
-            player.y = ground;
-            player.vy = 0;
-            player.onGround = true;
-          } else {
-            player.y = ny;
-            player.onGround = false;
-          }
+          player.y = ny;
+          player.onGround = false;
         }
       } else {
-        if (ceilingAbove(player.x, ny, player.z)) {
+        if (collisionWorld.ceilingAbove(player.x, ny, player.z, PH, PW) || collisionWorld.collidesAt(player.x, ny, player.z, PW, PH)) {
           player.vy = 0;
+          const ceilBY = Math.floor(ny + PH - 1e-5);
+          player.y = Math.min(ny, ceilBY - PH);
         } else {
           player.y = ny;
         }
@@ -57435,14 +57702,52 @@
       socket.emit("spectatorMove", { x: player.x, y: player.y, z: player.z });
     }
   }
+  var entityPrevPositions = /* @__PURE__ */ new Map();
+  function animateEntityLimbs(dt) {
+    const entities = viewer.entities ? viewer.entities.entities : null;
+    if (!entities) return;
+    for (const id in entities) {
+      const obj = entities[id];
+      if (!obj || !obj.position) continue;
+      let record = entityPrevPositions.get(obj);
+      if (!record) {
+        record = { x: obj.position.x, y: obj.position.y, z: obj.position.z, phase: Math.random() * Math.PI * 2, swing: 0 };
+        entityPrevPositions.set(obj, record);
+      }
+      const dx = obj.position.x - record.x;
+      const dz = obj.position.z - record.z;
+      const distSq = dx * dx + dz * dz;
+      const isMoving = distSq > 5e-5;
+      if (isMoving) {
+        const speed = Math.min(8, Math.sqrt(distSq) / Math.max(0.016, dt));
+        record.phase += dt * speed * 6;
+        record.swing = Math.min(0.6, record.swing + dt * 4);
+      } else {
+        record.swing = Math.max(0, record.swing - dt * 4);
+      }
+      record.x = obj.position.x;
+      record.y = obj.position.y;
+      record.z = obj.position.z;
+      const legSwing = Math.sin(record.phase) * record.swing;
+      const armSwing = Math.sin(record.phase) * record.swing;
+      obj.traverse((child) => {
+        if (child.isBone) {
+          if (child.name === "rightLeg") child.rotation.x = legSwing;
+          if (child.name === "leftLeg") child.rotation.x = -legSwing;
+          if (child.name === "rightArm") child.rotation.x = -armSwing;
+          if (child.name === "leftArm") child.rotation.x = armSwing;
+        }
+      });
+    }
+  }
   var prev = performance.now();
   function tick() {
     const now = performance.now();
     const dt = Math.min(0.05, (now - prev) / 1e3);
     prev = now;
-    TWEEN.update();
     updatePlayer(dt);
     viewer.update();
+    animateEntityLimbs(dt);
     renderer.render(viewer.scene, viewer.camera);
   }
   function frame() {
@@ -57454,6 +57759,7 @@
     if (document.hidden) tick();
   }, 33);
   window.__player = player;
+  window.__collision = collisionWorld;
   window.__stepDt = (dt) => updatePlayer(dt);
   var usernameToId = {};
   socket.on("entity", (e) => {
@@ -57510,25 +57816,28 @@
     ctx.closePath();
   }
   function showBubble(username, text) {
+    logChat(username, text);
     const mesh = username === anchorUsername ? anchorMesh : viewer.entities.entities[usernameToId[username]];
     if (!mesh) return;
     if (bubbles[username]) {
+      if (bubbles[username].sprite.material.map) bubbles[username].sprite.material.map.dispose();
+      bubbles[username].sprite.material.dispose();
       mesh.remove(bubbles[username].sprite);
       clearTimeout(bubbles[username].timeout);
     }
     const tex = makeBubbleTexture(text);
-    debugLog("[DEBUG H1]", "showBubble_created", { username, text: text.slice(0, 20), hasDepthTestFalse: true, spriteY: 2.4 });
-    const mat = new THREE.SpriteMaterial({ map: tex, depthTest: false });
+    const mat = new THREE.SpriteMaterial({ map: tex, depthTest: true });
     const sprite = new THREE.Sprite(mat);
     sprite.scale.set(2, 0.5, 1);
     sprite.position.y += 2.4;
     mesh.add(sprite);
     const timeout = setTimeout(() => {
+      if (sprite.material.map) sprite.material.map.dispose();
+      sprite.material.dispose();
       mesh.remove(sprite);
       delete bubbles[username];
     }, 8e3);
     bubbles[username] = { sprite, timeout };
-    logChat(username, text);
   }
   socket.on("version", (version) => {
     if (!viewer.setVersion(version)) return false;

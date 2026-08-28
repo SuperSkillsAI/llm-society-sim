@@ -1,5 +1,6 @@
 import mineflayer from "mineflayer";
 import pathfinderPkg from "mineflayer-pathfinder";
+import vec3 from "vec3";
 import { makeBehaviorTree } from "./behaviorTree.js";
 
 const { pathfinder, Movements } = pathfinderPkg;
@@ -63,15 +64,19 @@ export function spawnAgent(profile, opts) {
     }, 2000);
 
     // Slow loop: the only place tokens get spent. Recursive setTimeout with
-    // randomized delay so all 60 agents naturally stagger.
+    // randomized delay so agents naturally stagger.
     let slowTimer = null;
     function scheduleSlowLoop() {
-      slowTimer = setTimeout(() => {
-        runSlowLoop(bot, profile, state, opts);
+      slowTimer = setTimeout(async () => {
+        try {
+          await runSlowLoop(bot, profile, state, opts);
+        } catch (e) {
+          console.error(`[brain] ${profile.name} loop error:`, e.message);
+        }
         scheduleSlowLoop();
       }, randomSlowDelay());
     }
-    runSlowLoop(bot, profile, state, opts); // first decision immediately
+    // First decision on startup
     scheduleSlowLoop();
 
     // Continuous movement: when a path completes, immediately pick a new target.
@@ -112,25 +117,97 @@ export function spawnAgent(profile, opts) {
   return bot;
 }
 
+// 3D Spatial Scanner: collects solid blocks & air coordinates around the bot
+function scanSurroundings(bot) {
+  const p = bot.entity.position;
+  if (!p) return { nearbyBlocks: [], nearbyAir: [] };
+
+  const cx = Math.floor(p.x);
+  const cy = Math.floor(p.y);
+  const cz = Math.floor(p.z);
+
+  const nearbyBlocks = [];
+  const nearbyAir = [];
+
+  for (let dx = -3; dx <= 3; dx++) {
+    for (let dz = -3; dz <= 3; dz++) {
+      for (let dy = -1; dy <= 3; dy++) {
+        const pos = vec3(cx + dx, cy + dy, cz + dz);
+        const block = bot.blockAt(pos);
+        if (!block) continue;
+        if (block.name !== "air" && block.name !== "cave_air") {
+          if (nearbyBlocks.length < 15) {
+            nearbyBlocks.push({ block: block.name, x: pos.x, y: pos.y, z: pos.z });
+          }
+        } else if (dy >= 0 && dy <= 2) {
+          // Open air positions
+          const below = bot.blockAt(vec3(pos.x, pos.y - 1, pos.z));
+          if (below && below.name !== "air" && nearbyAir.length < 8) {
+            nearbyAir.push({ x: pos.x, y: pos.y, z: pos.z, supportedBy: below.name });
+          }
+        }
+      }
+    }
+  }
+
+  return { nearbyBlocks, nearbyAir };
+}
+
 async function runSlowLoop(bot, profile, state, opts) {
+  const p = bot.entity.position;
+  const yawDeg = Math.round((bot.entity.yaw * 180) / Math.PI);
+  const { nearbyBlocks, nearbyAir } = scanSurroundings(bot);
+
+  // Proximity-filtered nearby players
+  const nearbyAgents = Object.values(bot.players)
+    .filter((player) => player.username !== bot.username && player.entity)
+    .filter((player) => bot.entity.position.distanceTo(player.entity.position) < 20)
+    .map((player) => ({
+      name: player.username,
+      x: Number(player.entity.position.x.toFixed(1)),
+      y: Number(player.entity.position.y.toFixed(1)),
+      z: Number(player.entity.position.z.toFixed(1)),
+    }));
+
   const context = {
+    position: {
+      x: Number(p.x.toFixed(1)),
+      y: Number(p.y.toFixed(1)),
+      z: Number(p.z.toFixed(1)),
+      yaw: yawDeg,
+    },
     health: bot.health,
     food: bot.food,
     inventory: bot.inventory.items().map((i) => i.name),
-    nearbyAgents: Object.values(bot.players)
-      .map((p) => p.username)
-      .filter((n) => n !== bot.username),
+    nearbyAgents,
+    nearbyBlocks,
+    nearbyAir,
     recentChat: state.recentChat,
     incomingMessage: state.pendingMessage,
   };
   state.pendingMessage = null;
 
+  const tStart = Date.now();
   const decision = await opts.brain.decide(profile, context);
+  const latencyMs = Date.now() - tStart;
+
   state.currentGoal = decision.goal;
 
+  // Execute 3D Building Actions if provided by Qwen
+  if (Array.isArray(decision.buildActions) && decision.buildActions.length > 0) {
+    for (const action of decision.buildActions.slice(0, 6)) {
+      if (Number.isFinite(action.x) && Number.isFinite(action.y) && Number.isFinite(action.z) && action.block) {
+        opts.placeBlock?.(action.x, action.y, action.z, action.block);
+      }
+    }
+  }
+
   if (decision.say) {
-    bot.chat(decision.say);
-    opts.onSpeak?.(profile.name, decision.say);
+    const cleanSay = String(decision.say).replace(/\s+/g, " ").trim().slice(0, 200);
+    if (cleanSay) {
+      bot.chat(cleanSay);
+      opts.onSpeak?.(profile.name, cleanSay);
+    }
   }
 
   opts.logDecision?.({
@@ -140,5 +217,8 @@ async function runSlowLoop(bot, profile, state, opts) {
     goal: decision.goal,
     reason: decision.reason,
     say: decision.say ?? null,
+    buildActions: decision.buildActions || [],
+    latency_ms: latencyMs,
+    source: decision.source || "llm",
   });
 }

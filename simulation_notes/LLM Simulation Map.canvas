@@ -1,0 +1,118 @@
+{
+  "nodes": [
+    {
+      "id": "hub-node",
+      "type": "file",
+      "file": "LLM Society Simulation/LLM Society Simulation.md",
+      "x": 0,
+      "y": 0,
+      "width": 380,
+      "height": 280,
+      "color": "1"
+    },
+    {
+      "id": "goals-node",
+      "type": "file",
+      "file": "LLM Society Simulation/Goals & Vision.md",
+      "x": -500,
+      "y": -250,
+      "width": 360,
+      "height": 260,
+      "color": "2"
+    },
+    {
+      "id": "arch-node",
+      "type": "file",
+      "file": "LLM Society Simulation/Core Architecture & Reference.md",
+      "x": 500,
+      "y": -250,
+      "width": 360,
+      "height": 260,
+      "color": "3"
+    },
+    {
+      "id": "fix-node",
+      "type": "file",
+      "file": "LLM Society Simulation/Fix Plan & Troubleshooting.md",
+      "x": -500,
+      "y": 250,
+      "width": 360,
+      "height": 260,
+      "color": "4"
+    },
+    {
+      "id": "scaling-node",
+      "type": "file",
+      "file": "LLM Society Simulation/Scaling & Collision Dynamics.md",
+      "x": 500,
+      "y": 250,
+      "width": 360,
+      "height": 260,
+      "color": "5"
+    },
+    {
+      "id": "methodology-node",
+      "type": "file",
+      "file": "LLM Society Simulation/Methodology & Telemetry Transcript.md",
+      "x": -220,
+      "y": 450,
+      "width": 360,
+      "height": 240,
+      "color": "6"
+    },
+    {
+      "id": "changelog-node",
+      "type": "file",
+      "file": "LLM Society Simulation/Changelog & Session Record.md",
+      "x": 220,
+      "y": 450,
+      "width": 360,
+      "height": 240,
+      "color": "6"
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-hub-goals",
+      "fromNode": "hub-node",
+      "fromSide": "left",
+      "toNode": "goals-node",
+      "toSide": "right"
+    },
+    {
+      "id": "edge-hub-arch",
+      "fromNode": "hub-node",
+      "fromSide": "right",
+      "toNode": "arch-node",
+      "toSide": "left"
+    },
+    {
+      "id": "edge-hub-fix",
+      "fromNode": "hub-node",
+      "fromSide": "left",
+      "toNode": "fix-node",
+      "toSide": "right"
+    },
+    {
+      "id": "edge-hub-scaling",
+      "fromNode": "hub-node",
+      "fromSide": "right",
+      "toNode": "scaling-node",
+      "toSide": "left"
+    },
+    {
+      "id": "edge-hub-methodology",
+      "fromNode": "hub-node",
+      "fromSide": "bottom",
+      "toNode": "methodology-node",
+      "toSide": "top"
+    },
+    {
+      "id": "edge-hub-changelog",
+      "fromNode": "hub-node",
+      "fromSide": "bottom",
+      "toNode": "changelog-node",
+      "toSide": "top"
+    }
+  ]
+}

@@ -51,72 +51,53 @@ document.addEventListener('pointerlockchange', () => {
   crosshair.style.display = document.pointerLockElement === renderer.domElement ? 'block' : 'none'
 })
 
-// ---------------------------------------------------------------------------
-// Collision world: the monument's full solid-block set sent once as binary.
-// ---------------------------------------------------------------------------
-const solid = new Set()
-let floorY = 64
-let haveWorld = false
+const { WorldCollision } = require('./collision.js')
+const collisionWorld = new WorldCollision()
 
-function key (bx, by, bz) { return ((bx + 512) * 2048 + (by + 512)) * 2048 + (bz + 512) }
+let floorY = 64
 
 socket.on('solids', (buf) => {
-  const arr = new Int16Array(buf.buffer ?? buf)
-  for (let i = 0; i < arr.length; i += 3) solid.add(key(arr[i], arr[i + 1], arr[i + 2]))
-  haveWorld = true
-  console.log(`[collision] loaded ${solid.size} solid blocks`)
+  collisionWorld.loadSolids(buf)
+  console.log(`[collision] loaded ${collisionWorld.solids.size} solid blocks`)
 })
+
 socket.on('worldMeta', (m) => {
-  if (Number.isFinite(m.floorY)) floorY = m.floorY
-  if (m.spawn) { player.x = m.spawn.x; player.z = m.spawn.z; player.y = m.spawn.y }
+  if (Number.isFinite(m.floorY)) {
+    floorY = m.floorY
+    collisionWorld.floorY = m.floorY
+  }
+  if (m.spawn) {
+    player.x = m.spawn.x
+    player.z = m.spawn.z
+    player.y = m.spawn.y
+  }
+  collisionWorld.haveWorld = true
+})
+
+socket.on('loadChunk', ({ x, z, chunk }) => {
+  collisionWorld.addChunk(x, z, chunk)
+})
+
+socket.on('chunk', (data) => {
+  if (data && data.x !== undefined && data.z !== undefined) {
+    collisionWorld.addChunk(data.x, data.z, data.chunk ?? data)
+  }
+})
+
+socket.on('unloadChunk', ({ x, z }) => {
+  collisionWorld.removeChunk(x, z)
+})
+
+socket.on('blockUpdate', ({ pos, stateId }) => {
+  collisionWorld.setBlockUpdate(pos, stateId)
 })
 
 // ---------------------------------------------------------------------------
-// AABB collision against voxel world.
-// Player bounding box: 0.6 wide (±0.3 from center), 1.8 tall from feet.
+// AABB collision & player dimensions
 // ---------------------------------------------------------------------------
-const PW = 0.3    // player half-width
+const PW = 0.3    // player half-width (0.6 wide)
 const PH = 1.8    // player height
-
-function collidesAt (x, y, z) {
-  const x0 = Math.floor(x - PW), x1 = Math.floor(x + PW - 1e-4)
-  const z0 = Math.floor(z - PW), z1 = Math.floor(z + PW - 1e-4)
-  const y0 = Math.floor(y), y1 = Math.floor(y + PH - 1e-4)
-  for (let bx = x0; bx <= x1; bx++)
-    for (let bz = z0; bz <= z1; bz++)
-      for (let by = y0; by <= y1; by++)
-        if (solid.has(key(bx, by, bz))) return true
-  return false
-}
-
-function groundBelow (x, y, z) {
-  const x0 = Math.floor(x - PW), x1 = Math.floor(x + PW - 1e-4)
-  const z0 = Math.floor(z - PW), z1 = Math.floor(z + PW - 1e-4)
-  const startBY = Math.floor(y - 0.01)
-  let best = -Infinity
-  for (let bx = x0; bx <= x1; bx++) {
-    for (let bz = z0; bz <= z1; bz++) {
-      for (let by = startBY; by >= startBY - 4; by--) {
-        if (solid.has(key(bx, by, bz))) {
-          const top = by + 1
-          if (top > best) best = top
-          break
-        }
-      }
-    }
-  }
-  return best === -Infinity ? null : best
-}
-
-function ceilingAbove (x, y, z) {
-  const x0 = Math.floor(x - PW), x1 = Math.floor(x + PW - 1e-4)
-  const z0 = Math.floor(z - PW), z1 = Math.floor(z + PW - 1e-4)
-  const by = Math.floor(y + PH)
-  for (let bx = x0; bx <= x1; bx++)
-    for (let bz = z0; bz <= z1; bz++)
-      if (solid.has(key(bx, by, bz))) return true
-  return false
-}
+const MAX_STEP = 0.6 // auto-step height for smooth traversal over slabs/steps
 
 // ---------------------------------------------------------------------------
 // Player state
@@ -187,8 +168,50 @@ document.addEventListener('mousemove', (e) => {
 // ---------------------------------------------------------------------------
 let lastMoveSent = 0
 
+function tryMoveAxis (axis, delta) {
+  if (delta === 0) return
+
+  const targetX = axis === 'x' ? player.x + delta : player.x
+  const targetZ = axis === 'z' ? player.z + delta : player.z
+
+  // 1. Direct move at current elevation
+  if (!collisionWorld.collidesAt(targetX, player.y, targetZ, PW, PH)) {
+    if (axis === 'x') player.x = targetX
+    if (axis === 'z') player.z = targetZ
+  } else if (player.onGround) {
+    // 2. Auto-step up over stairs/slabs/terrain transitions (up to MAX_STEP)
+    for (let step = 0.05; step <= MAX_STEP + 1e-4; step += 0.05) {
+      const stepY = player.y + step
+      // Ensure headroom above current position
+      if (collisionWorld.collidesAt(player.x, stepY, player.z, PW, PH)) break
+      // Check if target is clear at stepped height
+      if (!collisionWorld.collidesAt(targetX, stepY, targetZ, PW, PH)) {
+        const g = collisionWorld.groundBelow(targetX, stepY + 0.05, targetZ, 4, PW)
+        if (g !== null && g > player.y && g <= player.y + MAX_STEP + 1e-4) {
+          if (!collisionWorld.collidesAt(targetX, g, targetZ, PW, PH)) {
+            if (axis === 'x') player.x = targetX
+            if (axis === 'z') player.z = targetZ
+            player.y = g
+            break
+          }
+        }
+      }
+    }
+  }
+
+  // 3. Smooth step-down when walking over downward steps/slopes while on ground
+  if (player.onGround && player.vy <= 0) {
+    const g = collisionWorld.groundBelow(player.x, player.y + 0.05, player.z, 2, PW)
+    if (g !== null && g < player.y && g >= player.y - MAX_STEP) {
+      if (!collisionWorld.collidesAt(player.x, g, player.z, PW, PH)) {
+        player.y = g
+      }
+    }
+  }
+}
+
 function updatePlayer (dt) {
-  if (!haveWorld) return
+  if (!collisionWorld.haveWorld) return
 
   const leftShift = keys.has('ShiftLeft')
   const ascend = keys.has('ArrowUp')
@@ -206,52 +229,57 @@ function updatePlayer (dt) {
   if (mlen > 0) {
     mx = mx / mlen * speed * dt
     mz = mz / mlen * speed * dt
-    // Per-axis AABB resolution for smooth wall sliding
-    if (!collidesAt(player.x + mx, player.y, player.z)) player.x += mx
-    if (!collidesAt(player.x, player.y, player.z + mz)) player.z += mz
+    // Per-axis AABB resolution with smooth wall sliding & auto-step
+    tryMoveAxis('x', mx)
+    tryMoveAxis('z', mz)
   }
 
   // --- vertical ---
   if (ascend) {
+    // Administrative noclip fly up
     player.y += FLY_SPEED * dt
     player.vy = 0
     player.onGround = false
   } else if (descend) {
-    const ground = groundBelow(player.x, player.y, player.z) ?? floorY
-    const targetY = player.y - FLY_SPEED * dt
-    if (targetY <= ground) {
-      player.y = ground
-      player.vy = 0
-      player.onGround = true
-    } else {
-      player.y = targetY
-      player.vy = 0
-      player.onGround = false
-    }
+    // Physics override: move downward through any blocks / ground
+    player.y -= FLY_SPEED * dt
+    player.vy = 0
+    player.onGround = false
   } else {
     // Gravity & Ground Clamping
     if (keys.has('Space') && player.onGround) {
       player.vy = leftShift ? JUMP_V_HACK : JUMP_V
       player.onGround = false
     }
-    player.vy = Math.max(-MAX_FALL, player.vy - GRAVITY * dt)
+    if (!player.onGround) {
+      player.vy = Math.max(-MAX_FALL, player.vy - GRAVITY * dt)
+    }
     const ny = player.y + player.vy * dt
 
     if (player.vy <= 0) {
-      // Falling
-      const ground = groundBelow(player.x, ny, player.z) ?? floorY
-      if (ny <= ground) {
+      // Falling / gravity
+      const ground = collisionWorld.groundBelow(player.x, player.y + 0.05, player.z, 64, PW)
+      if (ground !== null && player.y >= ground - 0.05 && ny <= ground) {
+        // Landing on solid ground voxel from above
         player.y = ground
         player.vy = 0
         player.onGround = true
+      } else if (floorY !== null && player.y >= floorY - 0.05 && ny <= floorY) {
+        // Landing on the main plaza floor from above
+        player.y = floorY
+        player.vy = 0
+        player.onGround = true
       } else {
+        // In freefall or subterranean void / beneath surface
         player.y = ny
         player.onGround = false
       }
     } else {
       // Rising
-      if (ceilingAbove(player.x, ny, player.z)) {
+      if (collisionWorld.ceilingAbove(player.x, ny, player.z, PH, PW) || collisionWorld.collidesAt(player.x, ny, player.z, PW, PH)) {
         player.vy = 0
+        const ceilBY = Math.floor(ny + PH - 1e-5)
+        player.y = Math.min(ny, ceilBY - PH)
       } else {
         player.y = ny
       }
@@ -347,6 +375,7 @@ frame()
 setInterval(() => { if (document.hidden) tick() }, 33)
 
 window.__player = player
+window.__collision = collisionWorld
 window.__stepDt = (dt) => updatePlayer(dt)
 
 // ---------------------------------------------------------------------------

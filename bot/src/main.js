@@ -2,7 +2,7 @@ import fs from "node:fs";
 import mineflayer from "mineflayer";
 import { WebSocketServer } from "ws";
 import { spawnAgent } from "./agent.js";
-import { StubBrain } from "./brain.js";
+import { UnslothBrain, FallbackBrain, StubBrain } from "./brain.js";
 import { startViewerServer } from "./viewerServer.js";
 import { monumentSolids, floorY, MONUMENT_ORIGIN, agentSpawnPoints } from "./buildWorld.js";
 import { Rcon } from "rcon-client";
@@ -14,7 +14,7 @@ const PORT = Number(process.env.MC_PORT || 25565);
 const VIEWER_PORT = Number(process.env.VIEWER_PORT || 3000);
 const CHAT_WS_PORT = Number(process.env.CHAT_WS_PORT || 3001);
 
-const BOT_COUNT = 5;
+const BOT_COUNT = 1; // 1 Agent to start off as requested
 const SPAWN_DELAY = 350; // ms between each bot login
 const MAX_RETRIES = 3;
 
@@ -36,7 +36,13 @@ for (let i = 1; i <= BOT_COUNT; i++) {
   });
 }
 
-const brain = new StubBrain();
+// Unsloth Local Qwen Brain with resilient FallbackBrain
+const unslothBrain = new UnslothBrain({
+  apiUrl: process.env.UNSLOTH_API_URL || "http://127.0.0.1:8888/v1",
+  apiKey: process.env.UNSLOTH_API_KEY || "sk-unsloth-16d5648902607331627668509a8a0628",
+  model: process.env.UNSLOTH_MODEL || "huihui-ai/Huihui-Qwen3.8-27B-abliterated-GGUF",
+});
+const brain = new FallbackBrain(unslothBrain, new StubBrain());
 const decisionLog = fs.createWriteStream(new URL("../../logs/decisions.jsonl", import.meta.url), { flags: "a" });
 
 // ---------------------------------------------------------------------------
@@ -146,6 +152,19 @@ function spawnOne(profile, index, attempt = 0) {
     brain,
     placeOnSpawn: (username) => {
       placeAgent(username, index).catch((e) => console.error(`[rcon] tp ${username} failed:`, e.message));
+    },
+    placeBlock: async (x, y, z, blockName) => {
+      const rcon = await getRcon();
+      if (!rcon) return;
+      const cleanBlock = String(blockName).replace(/[^a-z0-9_:]/gi, "").toLowerCase() || "stone_bricks";
+      const bx = Math.floor(x);
+      const by = Math.floor(y);
+      const bz = Math.floor(z);
+      await rcon.send(`setblock ${bx} ${by} ${bz} ${cleanBlock}`).catch((e) => {
+        console.warn(`[build] setblock error:`, e.message);
+      });
+      console.log(`[build] ${profile.name} placed ${cleanBlock} at (${bx}, ${by}, ${bz})`);
+      broadcast({ type: "blockPlaced", x: bx, y: by, z: bz, block: cleanBlock, agent: profile.name });
     },
     onSpeak: (name, text) => broadcast({ type: "speak", agent: name, text }),
     logDecision: (record) => {
