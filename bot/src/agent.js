@@ -45,7 +45,7 @@ export function spawnAgent(profile, opts) {
     bot.pathfinder.setMovements(moves);
     console.log(`[pathfinder] ${profile.name} initialized (maxDropDown=3, canDig=false, allowParkour=true)`);
 
-    const tree = makeBehaviorTree(bot, state);
+    const tree = makeBehaviorTree(bot, state, opts);
 
     // Fast loop: survival reflexes, then (only if truly idle) start a new
     // goal. Calling act() unconditionally every tick was the reason agents

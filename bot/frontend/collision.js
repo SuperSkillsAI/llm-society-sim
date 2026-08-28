@@ -31,7 +31,7 @@ export function isBottomSlab (stateId) {
 }
 
 export function packKey (bx, by, bz) {
-  return (bx + 1048576) * 4294967296 + (by + 2048) * 2097152 + (bz + 1048576)
+  return (bx + 524288) * 4294967296 + (by + 2048) * 1048576 + (bz + 524288)
 }
 
 function getFromBitArray (bitArray, index) {
@@ -90,19 +90,32 @@ export class ChunkWorld {
         const s = typeof sRaw === 'string' ? JSON.parse(sRaw) : sRaw
         if (!s.data) continue
         const d = typeof s.data === 'string' ? JSON.parse(s.data) : s.data
+        if (d && typeof d.data === 'string') {
+          d.data = JSON.parse(d.data)
+        }
         sections[i] = {
           solidBlockCount: s.solidBlockCount,
           container: d
         }
       }
-      this.chunks.set(`${x},${z}`, { minY, worldHeight, sections })
+      const chunkX = Math.floor(x / 16) * 16
+      const chunkZ = Math.floor(z / 16) * 16
+      this.chunks.set(`${chunkX},${chunkZ}`, { minY, worldHeight, sections })
     } catch (e) {
       console.warn('[collision] error parsing chunk', x, z, e)
     }
   }
 
   removeChunk (x, z) {
-    this.chunks.delete(`${x},${z}`)
+    const chunkX = Math.floor(x / 16) * 16
+    const chunkZ = Math.floor(z / 16) * 16
+    this.chunks.delete(`${chunkX},${chunkZ}`)
+  }
+
+  hasChunk (x, z) {
+    const chunkX = Math.floor(x / 16) * 16
+    const chunkZ = Math.floor(z / 16) * 16
+    return this.chunks.has(`${chunkX},${chunkZ}`)
   }
 
   getBlockStateId (bx, by, bz) {
@@ -114,7 +127,7 @@ export class ChunkWorld {
     if (secIndex < 0 || secIndex >= chunk.sections.length) return 0
     const sec = chunk.sections[secIndex]
     if (!sec || sec.solidBlockCount === 0) return 0
-    return getBlockStateFromSection(sec.container, bx & 15, by & 15, bz & 15)
+    return getBlockStateFromSection(sec.container, bx & 15, (by - chunk.minY) & 15, bz & 15)
   }
 }
 
@@ -128,7 +141,17 @@ export class WorldCollision {
   }
 
   loadSolids (buf) {
-    const arr = new Int16Array(buf.buffer ?? buf)
+    if (!buf) return
+    let arr
+    if (buf instanceof Int16Array) {
+      arr = buf
+    } else if (buf.buffer instanceof ArrayBuffer || (typeof SharedArrayBuffer !== 'undefined' && buf.buffer instanceof SharedArrayBuffer)) {
+      arr = new Int16Array(buf.buffer, buf.byteOffset || 0, Math.floor((buf.byteLength || buf.length || 0) / 2))
+    } else if (buf instanceof ArrayBuffer) {
+      arr = new Int16Array(buf)
+    } else {
+      arr = new Int16Array(buf)
+    }
     for (let i = 0; i < arr.length; i += 3) {
       this.solids.add(packKey(arr[i], arr[i + 1], arr[i + 2]))
     }
@@ -142,6 +165,10 @@ export class WorldCollision {
 
   removeChunk (x, z) {
     this.chunkWorld.removeChunk(x, z)
+  }
+
+  hasChunk (x, z) {
+    return this.chunkWorld.hasChunk(x, z)
   }
 
   setBlockUpdate (pos, stateId) {
@@ -204,11 +231,12 @@ export class WorldCollision {
     const bx0 = Math.floor(px0), bx1 = Math.floor(px1 - 1e-5)
     const bz0 = Math.floor(pz0), bz1 = Math.floor(pz1 - 1e-5)
     const startBY = Math.floor(y + 0.05)
+    const maxDropBlocks = Math.ceil(maxDrop)
 
     let best = -Infinity
     for (let bx = bx0; bx <= bx1; bx++) {
       for (let bz = bz0; bz <= bz1; bz++) {
-        for (let by = startBY; by >= startBY - maxDrop; by--) {
+        for (let by = startBY; by >= startBY - maxDropBlocks; by--) {
           const b = this.getBlockBounds(bx, by, bz)
           if (!b) continue
           if (b[4] <= y + 0.05) {
@@ -232,12 +260,37 @@ export class WorldCollision {
       for (let bz = bz0; bz <= bz1; bz++) {
         for (let by = Math.floor(headY - 1e-5); by <= Math.floor(headY + 0.2); by++) {
           const b = this.getBlockBounds(bx, by, bz)
-          if (b && headY > b[1] + 1e-5 && headY < b[4] + ph) {
+          if (b && headY > b[1] + 1e-5 && headY < b[4] + 1e-5) {
             return true
           }
         }
       }
     }
     return false
+  }
+
+  ceilingContact (x, y0, y1, z, pw = 0.3, ph = 1.8) {
+    const px0 = x - pw, px1 = x + pw
+    const pz0 = z - pw, pz1 = z + pw
+    const bx0 = Math.floor(px0), bx1 = Math.floor(px1 - 1e-5)
+    const bz0 = Math.floor(pz0), bz1 = Math.floor(pz1 - 1e-5)
+    const head0 = y0 + ph
+    const head1 = y1 + ph
+    const byMin = Math.floor(head0 - 1e-5)
+    const byMax = Math.floor(head1 + 1e-5)
+
+    let lowestCeil = Infinity
+    for (let bx = bx0; bx <= bx1; bx++) {
+      for (let bz = bz0; bz <= bz1; bz++) {
+        for (let by = byMin; by <= byMax; by++) {
+          const b = this.getBlockBounds(bx, by, bz)
+          if (!b) continue
+          if (head1 > b[1] + 1e-5 && head0 < b[4] - 1e-5) {
+            if (b[1] < lowestCeil) lowestCeil = b[1]
+          }
+        }
+      }
+    }
+    return lowestCeil === Infinity ? null : lowestCeil
   }
 }

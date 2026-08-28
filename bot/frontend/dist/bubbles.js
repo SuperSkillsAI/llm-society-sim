@@ -1,7 +1,9 @@
 (() => {
+  var __create = Object.create;
   var __defProp = Object.defineProperty;
   var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
   var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __getProtoOf = Object.getPrototypeOf;
   var __hasOwnProp = Object.prototype.hasOwnProperty;
   var __require = /* @__PURE__ */ ((x) => typeof require !== "undefined" ? require : typeof Proxy !== "undefined" ? new Proxy(x, {
     get: (a, b) => (typeof require !== "undefined" ? require : a)[b]
@@ -27,6 +29,14 @@
     }
     return to;
   };
+  var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
+    // If the importer is in node compatibility mode or this is not an ESM
+    // file that has been converted to a CommonJS file using a Babel-
+    // compatible transform (i.e. "__esModule" has not been set), then set
+    // "default" to the CommonJS "module.exports" for node compatibility.
+    isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
+    mod
+  ));
   var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
   // node_modules/three/build/three.js
@@ -232,7 +242,7 @@
         const GreaterEqualStencilFunc = 518;
         const AlwaysStencilFunc = 519;
         const StaticDrawUsage = 35044;
-        const DynamicDrawUsage = 35048;
+        const DynamicDrawUsage2 = 35048;
         const StreamDrawUsage = 35040;
         const StaticReadUsage = 35045;
         const DynamicReadUsage = 35049;
@@ -1583,7 +1593,7 @@
           }
         }
         WebGLMultisampleRenderTarget.prototype.isWebGLMultisampleRenderTarget = true;
-        class Quaternion {
+        class Quaternion2 {
           constructor(x = 0, y = 0, z = 0, w = 1) {
             this._x = x;
             this._y = y;
@@ -1963,8 +1973,8 @@
           _onChangeCallback() {
           }
         }
-        Quaternion.prototype.isQuaternion = true;
-        class Vector3 {
+        Quaternion2.prototype.isQuaternion = true;
+        class Vector32 {
           constructor(x = 0, y = 0, z = 0) {
             this.x = x;
             this.y = y;
@@ -2373,11 +2383,11 @@
             return this;
           }
         }
-        Vector3.prototype.isVector3 = true;
-        const _vector$c = /* @__PURE__ */ new Vector3();
-        const _quaternion$4 = /* @__PURE__ */ new Quaternion();
+        Vector32.prototype.isVector3 = true;
+        const _vector$c = /* @__PURE__ */ new Vector32();
+        const _quaternion$4 = /* @__PURE__ */ new Quaternion2();
         class Box3 {
-          constructor(min = new Vector3(Infinity, Infinity, Infinity), max = new Vector3(-Infinity, -Infinity, -Infinity)) {
+          constructor(min = new Vector32(Infinity, Infinity, Infinity), max = new Vector32(-Infinity, -Infinity, -Infinity)) {
             this.min = min;
             this.max = max;
           }
@@ -2466,14 +2476,14 @@
           getCenter(target) {
             if (target === void 0) {
               console.warn("THREE.Box3: .getCenter() target is now required");
-              target = new Vector3();
+              target = new Vector32();
             }
             return this.isEmpty() ? target.set(0, 0, 0) : target.addVectors(this.min, this.max).multiplyScalar(0.5);
           }
           getSize(target) {
             if (target === void 0) {
               console.warn("THREE.Box3: .getSize() target is now required");
-              target = new Vector3();
+              target = new Vector32();
             }
             return this.isEmpty() ? target.set(0, 0, 0) : target.subVectors(this.max, this.min);
           }
@@ -2518,7 +2528,7 @@
           getParameter(point, target) {
             if (target === void 0) {
               console.warn("THREE.Box3: .getParameter() target is now required");
-              target = new Vector3();
+              target = new Vector32();
             }
             return target.set((point.x - this.min.x) / (this.max.x - this.min.x), (point.y - this.min.y) / (this.max.y - this.min.y), (point.z - this.min.z) / (this.max.z - this.min.z));
           }
@@ -2581,7 +2591,7 @@
           clampPoint(point, target) {
             if (target === void 0) {
               console.warn("THREE.Box3: .clampPoint() target is now required");
-              target = new Vector3();
+              target = new Vector32();
             }
             return target.copy(point).clamp(this.min, this.max);
           }
@@ -2631,19 +2641,19 @@
           }
         }
         Box3.prototype.isBox3 = true;
-        const _points = [/* @__PURE__ */ new Vector3(), /* @__PURE__ */ new Vector3(), /* @__PURE__ */ new Vector3(), /* @__PURE__ */ new Vector3(), /* @__PURE__ */ new Vector3(), /* @__PURE__ */ new Vector3(), /* @__PURE__ */ new Vector3(), /* @__PURE__ */ new Vector3()];
-        const _vector$b = /* @__PURE__ */ new Vector3();
+        const _points = [/* @__PURE__ */ new Vector32(), /* @__PURE__ */ new Vector32(), /* @__PURE__ */ new Vector32(), /* @__PURE__ */ new Vector32(), /* @__PURE__ */ new Vector32(), /* @__PURE__ */ new Vector32(), /* @__PURE__ */ new Vector32(), /* @__PURE__ */ new Vector32()];
+        const _vector$b = /* @__PURE__ */ new Vector32();
         const _box$3 = /* @__PURE__ */ new Box3();
-        const _v0$2 = /* @__PURE__ */ new Vector3();
-        const _v1$7 = /* @__PURE__ */ new Vector3();
-        const _v2$3 = /* @__PURE__ */ new Vector3();
-        const _f0 = /* @__PURE__ */ new Vector3();
-        const _f1 = /* @__PURE__ */ new Vector3();
-        const _f2 = /* @__PURE__ */ new Vector3();
-        const _center = /* @__PURE__ */ new Vector3();
-        const _extents = /* @__PURE__ */ new Vector3();
-        const _triangleNormal = /* @__PURE__ */ new Vector3();
-        const _testAxis = /* @__PURE__ */ new Vector3();
+        const _v0$2 = /* @__PURE__ */ new Vector32();
+        const _v1$7 = /* @__PURE__ */ new Vector32();
+        const _v2$3 = /* @__PURE__ */ new Vector32();
+        const _f0 = /* @__PURE__ */ new Vector32();
+        const _f1 = /* @__PURE__ */ new Vector32();
+        const _f2 = /* @__PURE__ */ new Vector32();
+        const _center = /* @__PURE__ */ new Vector32();
+        const _extents = /* @__PURE__ */ new Vector32();
+        const _triangleNormal = /* @__PURE__ */ new Vector32();
+        const _testAxis = /* @__PURE__ */ new Vector32();
         function satForAxes(axes, v0, v1, v2, extents) {
           for (let i = 0, j = axes.length - 3; i <= j; i += 3) {
             _testAxis.fromArray(axes, i);
@@ -2658,11 +2668,11 @@
           return true;
         }
         const _box$2 = /* @__PURE__ */ new Box3();
-        const _v1$6 = /* @__PURE__ */ new Vector3();
-        const _toFarthestPoint = /* @__PURE__ */ new Vector3();
-        const _toPoint = /* @__PURE__ */ new Vector3();
+        const _v1$6 = /* @__PURE__ */ new Vector32();
+        const _toFarthestPoint = /* @__PURE__ */ new Vector32();
+        const _toPoint = /* @__PURE__ */ new Vector32();
         class Sphere {
-          constructor(center = new Vector3(), radius = -1) {
+          constructor(center = new Vector32(), radius = -1) {
             this.center = center;
             this.radius = radius;
           }
@@ -2718,7 +2728,7 @@
             const deltaLengthSq = this.center.distanceToSquared(point);
             if (target === void 0) {
               console.warn("THREE.Sphere: .clampPoint() target is now required");
-              target = new Vector3();
+              target = new Vector32();
             }
             target.copy(point);
             if (deltaLengthSq > this.radius * this.radius) {
@@ -2773,15 +2783,15 @@
             return new this.constructor().copy(this);
           }
         }
-        const _vector$a = /* @__PURE__ */ new Vector3();
-        const _segCenter = /* @__PURE__ */ new Vector3();
-        const _segDir = /* @__PURE__ */ new Vector3();
-        const _diff = /* @__PURE__ */ new Vector3();
-        const _edge1 = /* @__PURE__ */ new Vector3();
-        const _edge2 = /* @__PURE__ */ new Vector3();
-        const _normal$1 = /* @__PURE__ */ new Vector3();
+        const _vector$a = /* @__PURE__ */ new Vector32();
+        const _segCenter = /* @__PURE__ */ new Vector32();
+        const _segDir = /* @__PURE__ */ new Vector32();
+        const _diff = /* @__PURE__ */ new Vector32();
+        const _edge1 = /* @__PURE__ */ new Vector32();
+        const _edge2 = /* @__PURE__ */ new Vector32();
+        const _normal$1 = /* @__PURE__ */ new Vector32();
         class Ray {
-          constructor(origin = new Vector3(), direction = new Vector3(0, 0, -1)) {
+          constructor(origin = new Vector32(), direction = new Vector32(0, 0, -1)) {
             this.origin = origin;
             this.direction = direction;
           }
@@ -2798,7 +2808,7 @@
           at(t, target) {
             if (target === void 0) {
               console.warn("THREE.Ray: .at() target is now required");
-              target = new Vector3();
+              target = new Vector32();
             }
             return target.copy(this.direction).multiplyScalar(t).add(this.origin);
           }
@@ -2813,7 +2823,7 @@
           closestPointToPoint(point, target) {
             if (target === void 0) {
               console.warn("THREE.Ray: .closestPointToPoint() target is now required");
-              target = new Vector3();
+              target = new Vector32();
             }
             target.subVectors(point, this.origin);
             const directionDistance = target.dot(this.direction);
@@ -3572,15 +3582,15 @@
           }
         }
         Matrix4.prototype.isMatrix4 = true;
-        const _v1$5 = /* @__PURE__ */ new Vector3();
+        const _v1$5 = /* @__PURE__ */ new Vector32();
         const _m1$2 = /* @__PURE__ */ new Matrix4();
-        const _zero = /* @__PURE__ */ new Vector3(0, 0, 0);
-        const _one = /* @__PURE__ */ new Vector3(1, 1, 1);
-        const _x = /* @__PURE__ */ new Vector3();
-        const _y = /* @__PURE__ */ new Vector3();
-        const _z = /* @__PURE__ */ new Vector3();
+        const _zero = /* @__PURE__ */ new Vector32(0, 0, 0);
+        const _one = /* @__PURE__ */ new Vector32(1, 1, 1);
+        const _x = /* @__PURE__ */ new Vector32();
+        const _y = /* @__PURE__ */ new Vector32();
+        const _z = /* @__PURE__ */ new Vector32();
         const _matrix$1 = /* @__PURE__ */ new Matrix4();
-        const _quaternion$3 = /* @__PURE__ */ new Quaternion();
+        const _quaternion$3 = /* @__PURE__ */ new Quaternion2();
         class Euler {
           constructor(x = 0, y = 0, z = 0, order = Euler.DefaultOrder) {
             this._x = x;
@@ -3742,7 +3752,7 @@
             if (optionalResult) {
               return optionalResult.set(this._x, this._y, this._z);
             } else {
-              return new Vector3(this._x, this._y, this._z);
+              return new Vector32(this._x, this._y, this._z);
             }
           }
           _onChange(callback) {
@@ -3782,16 +3792,16 @@
           }
         }
         let _object3DId = 0;
-        const _v1$4 = new Vector3();
-        const _q1 = new Quaternion();
+        const _v1$4 = new Vector32();
+        const _q1 = new Quaternion2();
         const _m1$1 = new Matrix4();
-        const _target = new Vector3();
-        const _position$3 = new Vector3();
-        const _scale$2 = new Vector3();
-        const _quaternion$2 = new Quaternion();
-        const _xAxis = new Vector3(1, 0, 0);
-        const _yAxis = new Vector3(0, 1, 0);
-        const _zAxis = new Vector3(0, 0, 1);
+        const _target = new Vector32();
+        const _position$3 = new Vector32();
+        const _scale$2 = new Vector32();
+        const _quaternion$2 = new Quaternion2();
+        const _xAxis = new Vector32(1, 0, 0);
+        const _yAxis = new Vector32(0, 1, 0);
+        const _zAxis = new Vector32(0, 0, 1);
         const _addedEvent = {
           type: "added"
         };
@@ -3810,10 +3820,10 @@
             this.parent = null;
             this.children = [];
             this.up = Object3D.DefaultUp.clone();
-            const position = new Vector3();
+            const position = new Vector32();
             const rotation = new Euler();
-            const quaternion = new Quaternion();
-            const scale = new Vector3(1, 1, 1);
+            const quaternion = new Quaternion2();
+            const scale = new Vector32(1, 1, 1);
             function onRotationChange() {
               quaternion.setFromEuler(rotation, false);
             }
@@ -4027,7 +4037,7 @@
           getWorldPosition(target) {
             if (target === void 0) {
               console.warn("THREE.Object3D: .getWorldPosition() target is now required");
-              target = new Vector3();
+              target = new Vector32();
             }
             this.updateWorldMatrix(true, false);
             return target.setFromMatrixPosition(this.matrixWorld);
@@ -4035,7 +4045,7 @@
           getWorldQuaternion(target) {
             if (target === void 0) {
               console.warn("THREE.Object3D: .getWorldQuaternion() target is now required");
-              target = new Quaternion();
+              target = new Quaternion2();
             }
             this.updateWorldMatrix(true, false);
             this.matrixWorld.decompose(_position$3, target, _scale$2);
@@ -4044,7 +4054,7 @@
           getWorldScale(target) {
             if (target === void 0) {
               console.warn("THREE.Object3D: .getWorldScale() target is now required");
-              target = new Vector3();
+              target = new Vector32();
             }
             this.updateWorldMatrix(true, false);
             this.matrixWorld.decompose(_position$3, _quaternion$2, target);
@@ -4053,7 +4063,7 @@
           getWorldDirection(target) {
             if (target === void 0) {
               console.warn("THREE.Object3D: .getWorldDirection() target is now required");
-              target = new Vector3();
+              target = new Vector32();
             }
             this.updateWorldMatrix(true, false);
             const e = this.matrixWorld.elements;
@@ -4270,14 +4280,14 @@
             return this;
           }
         }
-        Object3D.DefaultUp = new Vector3(0, 1, 0);
+        Object3D.DefaultUp = new Vector32(0, 1, 0);
         Object3D.DefaultMatrixAutoUpdate = true;
         Object3D.prototype.isObject3D = true;
-        const _vector1 = /* @__PURE__ */ new Vector3();
-        const _vector2$1 = /* @__PURE__ */ new Vector3();
+        const _vector1 = /* @__PURE__ */ new Vector32();
+        const _vector2$1 = /* @__PURE__ */ new Vector32();
         const _normalMatrix = /* @__PURE__ */ new Matrix3();
         class Plane {
-          constructor(normal = new Vector3(1, 0, 0), constant = 0) {
+          constructor(normal = new Vector32(1, 0, 0), constant = 0) {
             this.normal = normal;
             this.constant = constant;
           }
@@ -4326,14 +4336,14 @@
           projectPoint(point, target) {
             if (target === void 0) {
               console.warn("THREE.Plane: .projectPoint() target is now required");
-              target = new Vector3();
+              target = new Vector32();
             }
             return target.copy(this.normal).multiplyScalar(-this.distanceToPoint(point)).add(point);
           }
           intersectLine(line, target) {
             if (target === void 0) {
               console.warn("THREE.Plane: .intersectLine() target is now required");
-              target = new Vector3();
+              target = new Vector32();
             }
             const direction = line.delta(_vector1);
             const denominator = this.normal.dot(direction);
@@ -4363,7 +4373,7 @@
           coplanarPoint(target) {
             if (target === void 0) {
               console.warn("THREE.Plane: .coplanarPoint() target is now required");
-              target = new Vector3();
+              target = new Vector32();
             }
             return target.copy(this.normal).multiplyScalar(-this.constant);
           }
@@ -4386,18 +4396,18 @@
           }
         }
         Plane.prototype.isPlane = true;
-        const _v0$1 = /* @__PURE__ */ new Vector3();
-        const _v1$3 = /* @__PURE__ */ new Vector3();
-        const _v2$2 = /* @__PURE__ */ new Vector3();
-        const _v3$1 = /* @__PURE__ */ new Vector3();
-        const _vab = /* @__PURE__ */ new Vector3();
-        const _vac = /* @__PURE__ */ new Vector3();
-        const _vbc = /* @__PURE__ */ new Vector3();
-        const _vap = /* @__PURE__ */ new Vector3();
-        const _vbp = /* @__PURE__ */ new Vector3();
-        const _vcp = /* @__PURE__ */ new Vector3();
+        const _v0$1 = /* @__PURE__ */ new Vector32();
+        const _v1$3 = /* @__PURE__ */ new Vector32();
+        const _v2$2 = /* @__PURE__ */ new Vector32();
+        const _v3$1 = /* @__PURE__ */ new Vector32();
+        const _vab = /* @__PURE__ */ new Vector32();
+        const _vac = /* @__PURE__ */ new Vector32();
+        const _vbc = /* @__PURE__ */ new Vector32();
+        const _vap = /* @__PURE__ */ new Vector32();
+        const _vbp = /* @__PURE__ */ new Vector32();
+        const _vcp = /* @__PURE__ */ new Vector32();
         class Triangle {
-          constructor(a = new Vector3(), b = new Vector3(), c = new Vector3()) {
+          constructor(a = new Vector32(), b = new Vector32(), c = new Vector32()) {
             this.a = a;
             this.b = b;
             this.c = c;
@@ -4405,7 +4415,7 @@
           static getNormal(a, b, c, target) {
             if (target === void 0) {
               console.warn("THREE.Triangle: .getNormal() target is now required");
-              target = new Vector3();
+              target = new Vector32();
             }
             target.subVectors(c, b);
             _v0$1.subVectors(a, b);
@@ -4430,7 +4440,7 @@
             const denom = dot00 * dot11 - dot01 * dot01;
             if (target === void 0) {
               console.warn("THREE.Triangle: .getBarycoord() target is now required");
-              target = new Vector3();
+              target = new Vector32();
             }
             if (denom === 0) {
               return target.set(-2, -1, -1);
@@ -4486,7 +4496,7 @@
           getMidpoint(target) {
             if (target === void 0) {
               console.warn("THREE.Triangle: .getMidpoint() target is now required");
-              target = new Vector3();
+              target = new Vector32();
             }
             return target.addVectors(this.a, this.b).add(this.c).multiplyScalar(1 / 3);
           }
@@ -4518,7 +4528,7 @@
           closestPointToPoint(p, target) {
             if (target === void 0) {
               console.warn("THREE.Triangle: .closestPointToPoint() target is now required");
-              target = new Vector3();
+              target = new Vector32();
             }
             const a = this.a, b = this.b, c = this.c;
             let v, w;
@@ -5348,7 +5358,7 @@
         Color.prototype.r = 1;
         Color.prototype.g = 1;
         Color.prototype.b = 1;
-        class MeshBasicMaterial extends Material {
+        class MeshBasicMaterial2 extends Material {
           constructor(parameters) {
             super();
             this.type = "MeshBasicMaterial";
@@ -5395,10 +5405,10 @@
             return this;
           }
         }
-        MeshBasicMaterial.prototype.isMeshBasicMaterial = true;
-        const _vector$9 = new Vector3();
+        MeshBasicMaterial2.prototype.isMeshBasicMaterial = true;
+        const _vector$9 = new Vector32();
         const _vector2 = new Vector2();
-        class BufferAttribute {
+        class BufferAttribute2 {
           constructor(array, itemSize, normalized) {
             if (Array.isArray(array)) {
               throw new TypeError("THREE.BufferAttribute: array should be a Typed Array.");
@@ -5481,7 +5491,7 @@
               let vector = vectors[i];
               if (vector === void 0) {
                 console.warn("THREE.BufferAttribute.copyVector3sArray(): vector is undefined", i);
-                vector = new Vector3();
+                vector = new Vector32();
               }
               array[offset++] = vector.x;
               array[offset++] = vector.y;
@@ -5624,54 +5634,54 @@
             return data;
           }
         }
-        BufferAttribute.prototype.isBufferAttribute = true;
-        class Int8BufferAttribute extends BufferAttribute {
+        BufferAttribute2.prototype.isBufferAttribute = true;
+        class Int8BufferAttribute extends BufferAttribute2 {
           constructor(array, itemSize, normalized) {
             super(new Int8Array(array), itemSize, normalized);
           }
         }
-        class Uint8BufferAttribute extends BufferAttribute {
+        class Uint8BufferAttribute extends BufferAttribute2 {
           constructor(array, itemSize, normalized) {
             super(new Uint8Array(array), itemSize, normalized);
           }
         }
-        class Uint8ClampedBufferAttribute extends BufferAttribute {
+        class Uint8ClampedBufferAttribute extends BufferAttribute2 {
           constructor(array, itemSize, normalized) {
             super(new Uint8ClampedArray(array), itemSize, normalized);
           }
         }
-        class Int16BufferAttribute extends BufferAttribute {
+        class Int16BufferAttribute extends BufferAttribute2 {
           constructor(array, itemSize, normalized) {
             super(new Int16Array(array), itemSize, normalized);
           }
         }
-        class Uint16BufferAttribute extends BufferAttribute {
+        class Uint16BufferAttribute extends BufferAttribute2 {
           constructor(array, itemSize, normalized) {
             super(new Uint16Array(array), itemSize, normalized);
           }
         }
-        class Int32BufferAttribute extends BufferAttribute {
+        class Int32BufferAttribute extends BufferAttribute2 {
           constructor(array, itemSize, normalized) {
             super(new Int32Array(array), itemSize, normalized);
           }
         }
-        class Uint32BufferAttribute extends BufferAttribute {
+        class Uint32BufferAttribute extends BufferAttribute2 {
           constructor(array, itemSize, normalized) {
             super(new Uint32Array(array), itemSize, normalized);
           }
         }
-        class Float16BufferAttribute extends BufferAttribute {
+        class Float16BufferAttribute extends BufferAttribute2 {
           constructor(array, itemSize, normalized) {
             super(new Uint16Array(array), itemSize, normalized);
           }
         }
         Float16BufferAttribute.prototype.isFloat16BufferAttribute = true;
-        class Float32BufferAttribute extends BufferAttribute {
+        class Float32BufferAttribute extends BufferAttribute2 {
           constructor(array, itemSize, normalized) {
             super(new Float32Array(array), itemSize, normalized);
           }
         }
-        class Float64BufferAttribute extends BufferAttribute {
+        class Float64BufferAttribute extends BufferAttribute2 {
           constructor(array, itemSize, normalized) {
             super(new Float64Array(array), itemSize, normalized);
           }
@@ -5701,11 +5711,11 @@
         let _id = 0;
         const _m1 = new Matrix4();
         const _obj = new Object3D();
-        const _offset = new Vector3();
+        const _offset = new Vector32();
         const _box$1 = new Box3();
         const _boxMorphTargets = new Box3();
-        const _vector$8 = new Vector3();
-        class BufferGeometry extends EventDispatcher {
+        const _vector$8 = new Vector32();
+        class BufferGeometry2 extends EventDispatcher {
           constructor() {
             super();
             Object.defineProperty(this, "id", {
@@ -5845,7 +5855,7 @@
             const morphAttributesPosition = this.morphAttributes.position;
             if (position && position.isGLBufferAttribute) {
               console.error('THREE.BufferGeometry.computeBoundingBox(): GLBufferAttribute requires a manual bounding box. Alternatively set "mesh.frustumCulled" to "false".', this);
-              this.boundingBox.set(new Vector3(-Infinity, -Infinity, -Infinity), new Vector3(Infinity, Infinity, Infinity));
+              this.boundingBox.set(new Vector32(-Infinity, -Infinity, -Infinity), new Vector32(Infinity, Infinity, Infinity));
               return;
             }
             if (position !== void 0) {
@@ -5880,7 +5890,7 @@
             const morphAttributesPosition = this.morphAttributes.position;
             if (position && position.isGLBufferAttribute) {
               console.error('THREE.BufferGeometry.computeBoundingSphere(): GLBufferAttribute requires a manual bounding sphere. Alternatively set "mesh.frustumCulled" to "false".', this);
-              this.boundingSphere.set(new Vector3(), Infinity);
+              this.boundingSphere.set(new Vector32(), Infinity);
               return;
             }
             if (position) {
@@ -5942,15 +5952,15 @@
             const uvs = attributes.uv.array;
             const nVertices = positions.length / 3;
             if (attributes.tangent === void 0) {
-              this.setAttribute("tangent", new BufferAttribute(new Float32Array(4 * nVertices), 4));
+              this.setAttribute("tangent", new BufferAttribute2(new Float32Array(4 * nVertices), 4));
             }
             const tangents = attributes.tangent.array;
             const tan1 = [], tan2 = [];
             for (let i = 0; i < nVertices; i++) {
-              tan1[i] = new Vector3();
-              tan2[i] = new Vector3();
+              tan1[i] = new Vector32();
+              tan2[i] = new Vector32();
             }
-            const vA = new Vector3(), vB = new Vector3(), vC = new Vector3(), uvA = new Vector2(), uvB = new Vector2(), uvC = new Vector2(), sdir = new Vector3(), tdir = new Vector3();
+            const vA = new Vector32(), vB = new Vector32(), vC = new Vector32(), uvA = new Vector2(), uvB = new Vector2(), uvC = new Vector2(), sdir = new Vector32(), tdir = new Vector32();
             function handleTriangle(a, b, c) {
               vA.fromArray(positions, a * 3);
               vB.fromArray(positions, b * 3);
@@ -5988,8 +5998,8 @@
                 handleTriangle(indices[j + 0], indices[j + 1], indices[j + 2]);
               }
             }
-            const tmp2 = new Vector3(), tmp22 = new Vector3();
-            const n = new Vector3(), n2 = new Vector3();
+            const tmp2 = new Vector32(), tmp22 = new Vector32();
+            const n = new Vector32(), n2 = new Vector32();
             function handleVertex(v) {
               n.fromArray(normals, v * 3);
               n2.copy(n);
@@ -6021,16 +6031,16 @@
             if (positionAttribute !== void 0) {
               let normalAttribute = this.getAttribute("normal");
               if (normalAttribute === void 0) {
-                normalAttribute = new BufferAttribute(new Float32Array(positionAttribute.count * 3), 3);
+                normalAttribute = new BufferAttribute2(new Float32Array(positionAttribute.count * 3), 3);
                 this.setAttribute("normal", normalAttribute);
               } else {
                 for (let i = 0, il = normalAttribute.count; i < il; i++) {
                   normalAttribute.setXYZ(i, 0, 0, 0);
                 }
               }
-              const pA = new Vector3(), pB = new Vector3(), pC = new Vector3();
-              const nA = new Vector3(), nB = new Vector3(), nC = new Vector3();
-              const cb = new Vector3(), ab = new Vector3();
+              const pA = new Vector32(), pB = new Vector32(), pC = new Vector32();
+              const nA = new Vector32(), nB = new Vector32(), nC = new Vector32();
+              const cb = new Vector32(), ab = new Vector32();
               if (index) {
                 for (let i = 0, il = index.count; i < il; i += 3) {
                   const vA = index.getX(i + 0);
@@ -6114,13 +6124,13 @@
                   array2[index2++] = array[index++];
                 }
               }
-              return new BufferAttribute(array2, itemSize, normalized);
+              return new BufferAttribute2(array2, itemSize, normalized);
             }
             if (this.index === null) {
               console.warn("THREE.BufferGeometry.toNonIndexed(): BufferGeometry is already non-indexed.");
               return this;
             }
-            const geometry2 = new BufferGeometry();
+            const geometry2 = new BufferGeometry2();
             const indices = this.index.array;
             const attributes = this.attributes;
             for (const name in attributes) {
@@ -6213,7 +6223,7 @@
             return data;
           }
           clone() {
-            return new BufferGeometry().copy(this);
+            return new BufferGeometry2().copy(this);
           }
           copy(source) {
             this.index = null;
@@ -6267,26 +6277,26 @@
             });
           }
         }
-        BufferGeometry.prototype.isBufferGeometry = true;
+        BufferGeometry2.prototype.isBufferGeometry = true;
         const _inverseMatrix$2 = /* @__PURE__ */ new Matrix4();
         const _ray$2 = /* @__PURE__ */ new Ray();
         const _sphere$3 = /* @__PURE__ */ new Sphere();
-        const _vA$1 = /* @__PURE__ */ new Vector3();
-        const _vB$1 = /* @__PURE__ */ new Vector3();
-        const _vC$1 = /* @__PURE__ */ new Vector3();
-        const _tempA = /* @__PURE__ */ new Vector3();
-        const _tempB = /* @__PURE__ */ new Vector3();
-        const _tempC = /* @__PURE__ */ new Vector3();
-        const _morphA = /* @__PURE__ */ new Vector3();
-        const _morphB = /* @__PURE__ */ new Vector3();
-        const _morphC = /* @__PURE__ */ new Vector3();
+        const _vA$1 = /* @__PURE__ */ new Vector32();
+        const _vB$1 = /* @__PURE__ */ new Vector32();
+        const _vC$1 = /* @__PURE__ */ new Vector32();
+        const _tempA = /* @__PURE__ */ new Vector32();
+        const _tempB = /* @__PURE__ */ new Vector32();
+        const _tempC = /* @__PURE__ */ new Vector32();
+        const _morphA = /* @__PURE__ */ new Vector32();
+        const _morphB = /* @__PURE__ */ new Vector32();
+        const _morphC = /* @__PURE__ */ new Vector32();
         const _uvA$1 = /* @__PURE__ */ new Vector2();
         const _uvB$1 = /* @__PURE__ */ new Vector2();
         const _uvC$1 = /* @__PURE__ */ new Vector2();
-        const _intersectionPoint = /* @__PURE__ */ new Vector3();
-        const _intersectionPointWorld = /* @__PURE__ */ new Vector3();
-        class Mesh extends Object3D {
-          constructor(geometry = new BufferGeometry(), material = new MeshBasicMaterial()) {
+        const _intersectionPoint = /* @__PURE__ */ new Vector32();
+        const _intersectionPointWorld = /* @__PURE__ */ new Vector32();
+        class Mesh2 extends Object3D {
+          constructor(geometry = new BufferGeometry2(), material = new MeshBasicMaterial2()) {
             super();
             this.type = "Mesh";
             this.geometry = geometry;
@@ -6425,7 +6435,7 @@
             }
           }
         }
-        Mesh.prototype.isMesh = true;
+        Mesh2.prototype.isMesh = true;
         function checkIntersection(object, material, raycaster, ray, pA, pB, pC, point) {
           let intersect;
           if (material.side === BackSide) {
@@ -6497,7 +6507,7 @@
               a,
               b,
               c,
-              normal: new Vector3(),
+              normal: new Vector32(),
               materialIndex: 0
             };
             Triangle.getNormal(_vA$1, _vB$1, _vC$1, face.normal);
@@ -6505,7 +6515,7 @@
           }
           return intersection;
         }
-        class BoxGeometry extends BufferGeometry {
+        class BoxGeometry extends BufferGeometry2 {
           constructor(width = 1, height = 1, depth = 1, widthSegments = 1, heightSegments = 1, depthSegments = 1) {
             super();
             this.type = "BoxGeometry";
@@ -6547,7 +6557,7 @@
               const gridY1 = gridY + 1;
               let vertexCounter = 0;
               let groupCount = 0;
-              const vector = new Vector3();
+              const vector = new Vector32();
               for (let iy = 0; iy < gridY1; iy++) {
                 const y = iy * segmentHeight - heightHalf;
                 for (let ix = 0; ix < gridX1; ix++) {
@@ -6752,7 +6762,7 @@
           getWorldDirection(target) {
             if (target === void 0) {
               console.warn("THREE.Camera: .getWorldDirection() target is now required");
-              target = new Vector3();
+              target = new Vector32();
             }
             this.updateWorldMatrix(true, false);
             const e = this.matrixWorld.elements;
@@ -6938,32 +6948,32 @@
             const cameraPX = new PerspectiveCamera(fov, aspect, near, far);
             cameraPX.layers = this.layers;
             cameraPX.up.set(0, -1, 0);
-            cameraPX.lookAt(new Vector3(1, 0, 0));
+            cameraPX.lookAt(new Vector32(1, 0, 0));
             this.add(cameraPX);
             const cameraNX = new PerspectiveCamera(fov, aspect, near, far);
             cameraNX.layers = this.layers;
             cameraNX.up.set(0, -1, 0);
-            cameraNX.lookAt(new Vector3(-1, 0, 0));
+            cameraNX.lookAt(new Vector32(-1, 0, 0));
             this.add(cameraNX);
             const cameraPY = new PerspectiveCamera(fov, aspect, near, far);
             cameraPY.layers = this.layers;
             cameraPY.up.set(0, 0, 1);
-            cameraPY.lookAt(new Vector3(0, 1, 0));
+            cameraPY.lookAt(new Vector32(0, 1, 0));
             this.add(cameraPY);
             const cameraNY = new PerspectiveCamera(fov, aspect, near, far);
             cameraNY.layers = this.layers;
             cameraNY.up.set(0, 0, -1);
-            cameraNY.lookAt(new Vector3(0, -1, 0));
+            cameraNY.lookAt(new Vector32(0, -1, 0));
             this.add(cameraNY);
             const cameraPZ = new PerspectiveCamera(fov, aspect, near, far);
             cameraPZ.layers = this.layers;
             cameraPZ.up.set(0, -1, 0);
-            cameraPZ.lookAt(new Vector3(0, 0, 1));
+            cameraPZ.lookAt(new Vector32(0, 0, 1));
             this.add(cameraPZ);
             const cameraNZ = new PerspectiveCamera(fov, aspect, near, far);
             cameraNZ.layers = this.layers;
             cameraNZ.up.set(0, -1, 0);
-            cameraNZ.lookAt(new Vector3(0, 0, -1));
+            cameraNZ.lookAt(new Vector32(0, 0, -1));
             this.add(cameraNZ);
           }
           update(renderer2, scene) {
@@ -7089,7 +7099,7 @@
               blending: NoBlending
             });
             material.uniforms.tEquirect.value = texture;
-            const mesh = new Mesh(geometry, material);
+            const mesh = new Mesh2(geometry, material);
             const currentMinFilter = texture.minFilter;
             if (texture.minFilter === LinearMipmapLinearFilter) texture.minFilter = LinearFilter;
             const camera = new CubeCamera(1, 10, this);
@@ -7127,7 +7137,7 @@
         }
         DataTexture.prototype.isDataTexture = true;
         const _sphere$2 = /* @__PURE__ */ new Sphere();
-        const _vector$7 = /* @__PURE__ */ new Vector3();
+        const _vector$7 = /* @__PURE__ */ new Vector32();
         class Frustum {
           constructor(p0 = new Plane(), p1 = new Plane(), p2 = new Plane(), p3 = new Plane(), p4 = new Plane(), p5 = new Plane()) {
             this.planes = [p0, p1, p2, p3, p4, p5];
@@ -7340,7 +7350,7 @@
             update
           };
         }
-        class PlaneGeometry extends BufferGeometry {
+        class PlaneGeometry extends BufferGeometry2 {
           constructor(width = 1, height = 1, widthSegments = 1, heightSegments = 1) {
             super();
             this.type = "PlaneGeometry";
@@ -8064,7 +8074,7 @@
           distanceRGBA: {
             uniforms: mergeUniforms([UniformsLib.common, UniformsLib.displacementmap, {
               referencePosition: {
-                value: new Vector3()
+                value: new Vector32()
               },
               nearDistance: {
                 value: 1
@@ -8151,7 +8161,7 @@
             }
             if (background && (background.isCubeTexture || background.mapping === CubeUVReflectionMapping)) {
               if (boxMesh === void 0) {
-                boxMesh = new Mesh(new BoxGeometry(1, 1, 1), new ShaderMaterial({
+                boxMesh = new Mesh2(new BoxGeometry(1, 1, 1), new ShaderMaterial({
                   name: "BackgroundCubeMaterial",
                   uniforms: cloneUniforms(ShaderLib.cube.uniforms),
                   vertexShader: ShaderLib.cube.vertexShader,
@@ -8184,7 +8194,7 @@
               renderList.unshift(boxMesh, boxMesh.geometry, boxMesh.material, 0, 0, null);
             } else if (background && background.isTexture) {
               if (planeMesh === void 0) {
-                planeMesh = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({
+                planeMesh = new Mesh2(new PlaneGeometry(2, 2), new ShaderMaterial({
                   name: "BackgroundMaterial",
                   uniforms: cloneUniforms(ShaderLib.background.uniforms),
                   vertexShader: ShaderLib.background.vertexShader,
@@ -10505,14 +10515,14 @@
               switch (light.type) {
                 case "DirectionalLight":
                   uniforms = {
-                    direction: new Vector3(),
+                    direction: new Vector32(),
                     color: new Color()
                   };
                   break;
                 case "SpotLight":
                   uniforms = {
-                    position: new Vector3(),
-                    direction: new Vector3(),
+                    position: new Vector32(),
+                    direction: new Vector32(),
                     color: new Color(),
                     distance: 0,
                     coneCos: 0,
@@ -10522,7 +10532,7 @@
                   break;
                 case "PointLight":
                   uniforms = {
-                    position: new Vector3(),
+                    position: new Vector32(),
                     color: new Color(),
                     distance: 0,
                     decay: 0
@@ -10530,7 +10540,7 @@
                   break;
                 case "HemisphereLight":
                   uniforms = {
-                    direction: new Vector3(),
+                    direction: new Vector32(),
                     skyColor: new Color(),
                     groundColor: new Color()
                   };
@@ -10538,9 +10548,9 @@
                 case "RectAreaLight":
                   uniforms = {
                     color: new Color(),
-                    position: new Vector3(),
-                    halfWidth: new Vector3(),
-                    halfHeight: new Vector3()
+                    position: new Vector32(),
+                    halfWidth: new Vector32(),
+                    halfHeight: new Vector32()
                   };
                   break;
               }
@@ -10628,8 +10638,8 @@
             pointShadowMatrix: [],
             hemi: []
           };
-          for (let i = 0; i < 9; i++) state.probe.push(new Vector3());
-          const vector3 = new Vector3();
+          for (let i = 0; i < 9; i++) state.probe.push(new Vector32());
+          const vector3 = new Vector32();
           const matrix4 = new Matrix4();
           const matrix42 = new Matrix4();
           function setup(lights) {
@@ -10933,7 +10943,7 @@
           constructor(parameters) {
             super();
             this.type = "MeshDistanceMaterial";
-            this.referencePosition = new Vector3();
+            this.referencePosition = new Vector32();
             this.nearDistance = 1;
             this.farDistance = 1e3;
             this.skinning = false;
@@ -10993,9 +11003,9 @@
           });
           const shadowMaterialHorizontal = shadowMaterialVertical.clone();
           shadowMaterialHorizontal.defines.HORIZONTAL_PASS = 1;
-          const fullScreenTri = new BufferGeometry();
-          fullScreenTri.setAttribute("position", new BufferAttribute(new Float32Array([-1, -1, 0.5, 3, -1, 0.5, -1, 3, 0.5]), 3));
-          const fullScreenMesh = new Mesh(fullScreenTri, shadowMaterialVertical);
+          const fullScreenTri = new BufferGeometry2();
+          fullScreenTri.setAttribute("position", new BufferAttribute2(new Float32Array([-1, -1, 0.5, 3, -1, 0.5, -1, 3, 0.5]), 3));
+          const fullScreenMesh = new Mesh2(fullScreenTri, shadowMaterialVertical);
           const scope = this;
           this.enabled = false;
           this.autoUpdate = true;
@@ -12627,9 +12637,9 @@
               this._targetRay.matrixAutoUpdate = false;
               this._targetRay.visible = false;
               this._targetRay.hasLinearVelocity = false;
-              this._targetRay.linearVelocity = new Vector3();
+              this._targetRay.linearVelocity = new Vector32();
               this._targetRay.hasAngularVelocity = false;
-              this._targetRay.angularVelocity = new Vector3();
+              this._targetRay.angularVelocity = new Vector32();
             }
             return this._targetRay;
           }
@@ -12639,9 +12649,9 @@
               this._grip.matrixAutoUpdate = false;
               this._grip.visible = false;
               this._grip.hasLinearVelocity = false;
-              this._grip.linearVelocity = new Vector3();
+              this._grip.linearVelocity = new Vector32();
               this._grip.hasAngularVelocity = false;
-              this._grip.angularVelocity = new Vector3();
+              this._grip.angularVelocity = new Vector32();
             }
             return this._grip;
           }
@@ -12928,8 +12938,8 @@
                 }
               }
             }
-            const cameraLPos = new Vector3();
-            const cameraRPos = new Vector3();
+            const cameraLPos = new Vector32();
+            const cameraRPos = new Vector32();
             function setProjectionFromUnion(camera, cameraL2, cameraR2) {
               cameraLPos.setFromMatrixPosition(cameraL2.matrixWorld);
               cameraRPos.setFromMatrixPosition(cameraR2.matrixWorld);
@@ -13461,7 +13471,7 @@
           let _clippingEnabled = false;
           let _localClippingEnabled = false;
           const _projScreenMatrix2 = new Matrix4();
-          const _vector3 = new Vector3();
+          const _vector3 = new Vector32();
           const _emptyScene = {
             background: null,
             fog: null,
@@ -14500,7 +14510,7 @@
           }
         }
         FogExp2.prototype.isFogExp2 = true;
-        class Fog {
+        class Fog2 {
           constructor(color, near = 1, far = 1e3) {
             this.name = "";
             this.color = new Color(color);
@@ -14508,7 +14518,7 @@
             this.far = far;
           }
           clone() {
-            return new Fog(this.color, this.near, this.far);
+            return new Fog2(this.color, this.near, this.far);
           }
           toJSON() {
             return {
@@ -14519,7 +14529,7 @@
             };
           }
         }
-        Fog.prototype.isFog = true;
+        Fog2.prototype.isFog = true;
         class Scene extends Object3D {
           constructor() {
             super();
@@ -14633,7 +14643,7 @@
           }
         }
         InterleavedBuffer.prototype.isInterleavedBuffer = true;
-        const _vector$6 = new Vector3();
+        const _vector$6 = new Vector32();
         class InterleavedBufferAttribute {
           constructor(interleavedBuffer, itemSize, offset, normalized) {
             this.name = "";
@@ -14740,7 +14750,7 @@
                   array.push(this.data.array[index + j]);
                 }
               }
-              return new BufferAttribute(new this.array.constructor(array), this.itemSize, this.normalized);
+              return new BufferAttribute2(new this.array.constructor(array), this.itemSize, this.normalized);
             } else {
               if (data.interleavedBuffers === void 0) {
                 data.interleavedBuffers = {};
@@ -14809,15 +14819,15 @@
         }
         SpriteMaterial.prototype.isSpriteMaterial = true;
         let _geometry;
-        const _intersectPoint = /* @__PURE__ */ new Vector3();
-        const _worldScale = /* @__PURE__ */ new Vector3();
-        const _mvPosition = /* @__PURE__ */ new Vector3();
+        const _intersectPoint = /* @__PURE__ */ new Vector32();
+        const _worldScale = /* @__PURE__ */ new Vector32();
+        const _mvPosition = /* @__PURE__ */ new Vector32();
         const _alignedPosition = /* @__PURE__ */ new Vector2();
         const _rotatedPosition = /* @__PURE__ */ new Vector2();
         const _viewWorldMatrix = /* @__PURE__ */ new Matrix4();
-        const _vA = /* @__PURE__ */ new Vector3();
-        const _vB = /* @__PURE__ */ new Vector3();
-        const _vC = /* @__PURE__ */ new Vector3();
+        const _vA = /* @__PURE__ */ new Vector32();
+        const _vB = /* @__PURE__ */ new Vector32();
+        const _vC = /* @__PURE__ */ new Vector32();
         const _uvA = /* @__PURE__ */ new Vector2();
         const _uvB = /* @__PURE__ */ new Vector2();
         const _uvC = /* @__PURE__ */ new Vector2();
@@ -14826,7 +14836,7 @@
             super();
             this.type = "Sprite";
             if (_geometry === void 0) {
-              _geometry = new BufferGeometry();
+              _geometry = new BufferGeometry2();
               const float32Array = new Float32Array([-0.5, -0.5, 0, 0, 0, 0.5, -0.5, 0, 1, 0, 0.5, 0.5, 0, 1, 1, -0.5, 0.5, 0, 0, 1]);
               const interleavedBuffer = new InterleavedBuffer(float32Array, 5);
               _geometry.setIndex([0, 1, 2, 0, 2, 3]);
@@ -14901,8 +14911,8 @@
           vertexPosition.y += _rotatedPosition.y;
           vertexPosition.applyMatrix4(_viewWorldMatrix);
         }
-        const _v1$2 = /* @__PURE__ */ new Vector3();
-        const _v2$1 = /* @__PURE__ */ new Vector3();
+        const _v1$2 = /* @__PURE__ */ new Vector32();
+        const _v2$1 = /* @__PURE__ */ new Vector32();
         class LOD extends Object3D {
           constructor() {
             super();
@@ -15006,12 +15016,12 @@
             return data;
           }
         }
-        const _basePosition = /* @__PURE__ */ new Vector3();
+        const _basePosition = /* @__PURE__ */ new Vector32();
         const _skinIndex = /* @__PURE__ */ new Vector4();
         const _skinWeight = /* @__PURE__ */ new Vector4();
-        const _vector$5 = /* @__PURE__ */ new Vector3();
+        const _vector$5 = /* @__PURE__ */ new Vector32();
         const _matrix = /* @__PURE__ */ new Matrix4();
-        class SkinnedMesh extends Mesh {
+        class SkinnedMesh extends Mesh2 {
           constructor(geometry, material) {
             super(geometry, material);
             this.type = "SkinnedMesh";
@@ -15224,11 +15234,11 @@
         const _instanceLocalMatrix = /* @__PURE__ */ new Matrix4();
         const _instanceWorldMatrix = /* @__PURE__ */ new Matrix4();
         const _instanceIntersects = [];
-        const _mesh = /* @__PURE__ */ new Mesh();
-        class InstancedMesh extends Mesh {
+        const _mesh = /* @__PURE__ */ new Mesh2();
+        class InstancedMesh extends Mesh2 {
           constructor(geometry, material, count) {
             super(geometry, material);
-            this.instanceMatrix = new BufferAttribute(new Float32Array(count * 16), 16);
+            this.instanceMatrix = new BufferAttribute2(new Float32Array(count * 16), 16);
             this.instanceColor = null;
             this.count = count;
             this.frustumCulled = false;
@@ -15268,7 +15278,7 @@
           }
           setColorAt(index, color) {
             if (this.instanceColor === null) {
-              this.instanceColor = new BufferAttribute(new Float32Array(this.count * 3), 3);
+              this.instanceColor = new BufferAttribute2(new Float32Array(this.count * 3), 3);
             }
             color.toArray(this.instanceColor.array, index * 3);
           }
@@ -15284,7 +15294,7 @@
           }
         }
         InstancedMesh.prototype.isInstancedMesh = true;
-        class LineBasicMaterial extends Material {
+        class LineBasicMaterial2 extends Material {
           constructor(parameters) {
             super();
             this.type = "LineBasicMaterial";
@@ -15305,14 +15315,14 @@
             return this;
           }
         }
-        LineBasicMaterial.prototype.isLineBasicMaterial = true;
-        const _start$1 = /* @__PURE__ */ new Vector3();
-        const _end$1 = /* @__PURE__ */ new Vector3();
+        LineBasicMaterial2.prototype.isLineBasicMaterial = true;
+        const _start$1 = /* @__PURE__ */ new Vector32();
+        const _end$1 = /* @__PURE__ */ new Vector32();
         const _inverseMatrix$1 = /* @__PURE__ */ new Matrix4();
         const _ray$1 = /* @__PURE__ */ new Ray();
         const _sphere$1 = /* @__PURE__ */ new Sphere();
-        class Line extends Object3D {
-          constructor(geometry = new BufferGeometry(), material = new LineBasicMaterial()) {
+        class Line2 extends Object3D {
+          constructor(geometry = new BufferGeometry2(), material = new LineBasicMaterial2()) {
             super();
             this.type = "Line";
             this.geometry = geometry;
@@ -15360,10 +15370,10 @@
             _ray$1.copy(raycaster.ray).applyMatrix4(_inverseMatrix$1);
             const localThreshold = threshold / ((this.scale.x + this.scale.y + this.scale.z) / 3);
             const localThresholdSq = localThreshold * localThreshold;
-            const vStart = new Vector3();
-            const vEnd = new Vector3();
-            const interSegment = new Vector3();
-            const interRay = new Vector3();
+            const vStart = new Vector32();
+            const vEnd = new Vector32();
+            const interSegment = new Vector32();
+            const interRay = new Vector32();
             const step = this.isLineSegments ? 2 : 1;
             if (geometry.isBufferGeometry) {
               const index = geometry.index;
@@ -15445,10 +15455,10 @@
             }
           }
         }
-        Line.prototype.isLine = true;
-        const _start = /* @__PURE__ */ new Vector3();
-        const _end = /* @__PURE__ */ new Vector3();
-        class LineSegments extends Line {
+        Line2.prototype.isLine = true;
+        const _start = /* @__PURE__ */ new Vector32();
+        const _end = /* @__PURE__ */ new Vector32();
+        class LineSegments extends Line2 {
           constructor(geometry, material) {
             super(geometry, material);
             this.type = "LineSegments";
@@ -15476,7 +15486,7 @@
           }
         }
         LineSegments.prototype.isLineSegments = true;
-        class LineLoop extends Line {
+        class LineLoop extends Line2 {
           constructor(geometry, material) {
             super(geometry, material);
             this.type = "LineLoop";
@@ -15510,9 +15520,9 @@
         const _inverseMatrix = /* @__PURE__ */ new Matrix4();
         const _ray = /* @__PURE__ */ new Ray();
         const _sphere = /* @__PURE__ */ new Sphere();
-        const _position$2 = /* @__PURE__ */ new Vector3();
+        const _position$2 = /* @__PURE__ */ new Vector32();
         class Points extends Object3D {
-          constructor(geometry = new BufferGeometry(), material = new PointsMaterial()) {
+          constructor(geometry = new BufferGeometry2(), material = new PointsMaterial()) {
             super();
             this.type = "Points";
             this.geometry = geometry;
@@ -15592,7 +15602,7 @@
         function testPoint(point, index, localThresholdSq, matrixWorld, raycaster, intersects2, object) {
           const rayPointDistanceSq = _ray.distanceSqToPoint(point);
           if (rayPointDistanceSq < localThresholdSq) {
-            const intersectPoint = new Vector3();
+            const intersectPoint = new Vector32();
             _ray.closestPointToPoint(point, intersectPoint);
             intersectPoint.applyMatrix4(matrixWorld);
             const distance = raycaster.ray.origin.distanceTo(intersectPoint);
@@ -15675,7 +15685,7 @@
           }
         }
         DepthTexture.prototype.isDepthTexture = true;
-        class CircleGeometry extends BufferGeometry {
+        class CircleGeometry extends BufferGeometry2 {
           constructor(radius = 1, segments = 8, thetaStart = 0, thetaLength = Math.PI * 2) {
             super();
             this.type = "CircleGeometry";
@@ -15690,7 +15700,7 @@
             const vertices = [];
             const normals = [];
             const uvs = [];
-            const vertex = new Vector3();
+            const vertex = new Vector32();
             const uv = new Vector2();
             vertices.push(0, 0, 0);
             normals.push(0, 0, 1);
@@ -15714,7 +15724,7 @@
             this.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
           }
         }
-        class CylinderGeometry extends BufferGeometry {
+        class CylinderGeometry2 extends BufferGeometry2 {
           constructor(radiusTop = 1, radiusBottom = 1, height = 1, radialSegments = 8, heightSegments = 1, openEnded = false, thetaStart = 0, thetaLength = Math.PI * 2) {
             super();
             this.type = "CylinderGeometry";
@@ -15749,8 +15759,8 @@
             this.setAttribute("normal", new Float32BufferAttribute(normals, 3));
             this.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
             function generateTorso() {
-              const normal = new Vector3();
-              const vertex = new Vector3();
+              const normal = new Vector32();
+              const vertex = new Vector32();
               let groupCount = 0;
               const slope = (radiusBottom - radiusTop) / height;
               for (let y = 0; y <= heightSegments; y++) {
@@ -15790,7 +15800,7 @@
             function generateCap(top) {
               const centerIndexStart = index;
               const uv = new Vector2();
-              const vertex = new Vector3();
+              const vertex = new Vector32();
               let groupCount = 0;
               const radius = top === true ? radiusTop : radiusBottom;
               const sign2 = top === true ? 1 : -1;
@@ -15831,7 +15841,7 @@
             }
           }
         }
-        class ConeGeometry extends CylinderGeometry {
+        class ConeGeometry extends CylinderGeometry2 {
           constructor(radius = 1, height = 1, radialSegments = 8, heightSegments = 1, openEnded = false, thetaStart = 0, thetaLength = Math.PI * 2) {
             super(0, radius, height, radialSegments, heightSegments, openEnded, thetaStart, thetaLength);
             this.type = "ConeGeometry";
@@ -15846,7 +15856,7 @@
             };
           }
         }
-        class PolyhedronGeometry extends BufferGeometry {
+        class PolyhedronGeometry extends BufferGeometry2 {
           constructor(vertices, indices, radius = 1, detail = 0) {
             super();
             this.type = "PolyhedronGeometry";
@@ -15870,9 +15880,9 @@
               this.normalizeNormals();
             }
             function subdivide(detail2) {
-              const a = new Vector3();
-              const b = new Vector3();
-              const c = new Vector3();
+              const a = new Vector32();
+              const b = new Vector32();
+              const c = new Vector32();
               for (let i = 0; i < indices.length; i += 3) {
                 getVertexByIndex(indices[i + 0], a);
                 getVertexByIndex(indices[i + 1], b);
@@ -15912,7 +15922,7 @@
               }
             }
             function applyRadius(radius2) {
-              const vertex = new Vector3();
+              const vertex = new Vector32();
               for (let i = 0; i < vertexBuffer.length; i += 3) {
                 vertex.x = vertexBuffer[i + 0];
                 vertex.y = vertexBuffer[i + 1];
@@ -15924,7 +15934,7 @@
               }
             }
             function generateUVs() {
-              const vertex = new Vector3();
+              const vertex = new Vector32();
               for (let i = 0; i < vertexBuffer.length; i += 3) {
                 vertex.x = vertexBuffer[i + 0];
                 vertex.y = vertexBuffer[i + 1];
@@ -15960,10 +15970,10 @@
               vertex.z = vertices[stride + 2];
             }
             function correctUVs() {
-              const a = new Vector3();
-              const b = new Vector3();
-              const c = new Vector3();
-              const centroid = new Vector3();
+              const a = new Vector32();
+              const b = new Vector32();
+              const c = new Vector32();
+              const centroid = new Vector32();
               const uvA = new Vector2();
               const uvB = new Vector2();
               const uvC = new Vector2();
@@ -16076,11 +16086,11 @@
             };
           }
         }
-        const _v0 = new Vector3();
-        const _v1$1 = new Vector3();
-        const _normal = new Vector3();
+        const _v0 = new Vector32();
+        const _v1$1 = new Vector32();
+        const _normal = new Vector32();
         const _triangle = new Triangle();
-        class EdgesGeometry extends BufferGeometry {
+        class EdgesGeometry extends BufferGeometry2 {
           constructor(geometry, thresholdAngle) {
             super();
             this.type = "EdgesGeometry";
@@ -16607,7 +16617,7 @@
             vertices.push(contour[i].y);
           }
         }
-        class ExtrudeGeometry extends BufferGeometry {
+        class ExtrudeGeometry extends BufferGeometry2 {
           constructor(shapes, options) {
             super();
             this.type = "ExtrudeGeometry";
@@ -16649,9 +16659,9 @@
                 extrudeByPath = true;
                 bevelEnabled = false;
                 splineTube = extrudePath.computeFrenetFrames(steps, false);
-                binormal = new Vector3();
-                normal = new Vector3();
-                position2 = new Vector3();
+                binormal = new Vector32();
+                normal = new Vector32();
+                position2 = new Vector32();
               }
               if (!bevelEnabled) {
                 bevelSegments = 0;
@@ -16914,7 +16924,7 @@
             }
           }
           toJSON() {
-            const data = BufferGeometry.prototype.toJSON.call(this);
+            const data = BufferGeometry2.prototype.toJSON.call(this);
             const shapes = this.parameters.shapes;
             const options = this.parameters.options;
             return toJSON$1(shapes, options, data);
@@ -16976,7 +16986,7 @@
             };
           }
         }
-        class LatheGeometry extends BufferGeometry {
+        class LatheGeometry extends BufferGeometry2 {
           constructor(points, segments = 12, phiStart = 0, phiLength = Math.PI * 2) {
             super();
             this.type = "LatheGeometry";
@@ -16992,7 +17002,7 @@
             const vertices = [];
             const uvs = [];
             const inverseSegments = 1 / segments;
-            const vertex = new Vector3();
+            const vertex = new Vector32();
             const uv = new Vector2();
             for (let i = 0; i <= segments; i++) {
               const phi = phiStart + i * inverseSegments * phiLength;
@@ -17025,9 +17035,9 @@
             this.computeVertexNormals();
             if (phiLength === Math.PI * 2) {
               const normals = this.attributes.normal.array;
-              const n1 = new Vector3();
-              const n2 = new Vector3();
-              const n = new Vector3();
+              const n1 = new Vector32();
+              const n2 = new Vector32();
+              const n = new Vector32();
               const base = segments * points.length * 3;
               for (let i = 0, j = 0; i < points.length; i++, j += 3) {
                 n1.x = normals[j + 0];
@@ -17056,7 +17066,7 @@
             };
           }
         }
-        class ParametricGeometry extends BufferGeometry {
+        class ParametricGeometry extends BufferGeometry2 {
           constructor(func, slices, stacks) {
             super();
             this.type = "ParametricGeometry";
@@ -17070,9 +17080,9 @@
             const normals = [];
             const uvs = [];
             const EPS = 1e-5;
-            const normal = new Vector3();
-            const p0 = new Vector3(), p1 = new Vector3();
-            const pu = new Vector3(), pv = new Vector3();
+            const normal = new Vector32();
+            const p0 = new Vector32(), p1 = new Vector32();
+            const pu = new Vector32(), pv = new Vector32();
             if (func.length < 3) {
               console.error("THREE.ParametricGeometry: Function must now modify a Vector3 as third parameter.");
             }
@@ -17118,7 +17128,7 @@
             this.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
           }
         }
-        class RingGeometry extends BufferGeometry {
+        class RingGeometry extends BufferGeometry2 {
           constructor(innerRadius = 0.5, outerRadius = 1, thetaSegments = 8, phiSegments = 1, thetaStart = 0, thetaLength = Math.PI * 2) {
             super();
             this.type = "RingGeometry";
@@ -17138,7 +17148,7 @@
             const uvs = [];
             let radius = innerRadius;
             const radiusStep = (outerRadius - innerRadius) / phiSegments;
-            const vertex = new Vector3();
+            const vertex = new Vector32();
             const uv = new Vector2();
             for (let j = 0; j <= phiSegments; j++) {
               for (let i = 0; i <= thetaSegments; i++) {
@@ -17171,7 +17181,7 @@
             this.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
           }
         }
-        class ShapeGeometry extends BufferGeometry {
+        class ShapeGeometry extends BufferGeometry2 {
           constructor(shapes, curveSegments = 12) {
             super();
             this.type = "ShapeGeometry";
@@ -17235,7 +17245,7 @@
             }
           }
           toJSON() {
-            const data = BufferGeometry.prototype.toJSON.call(this);
+            const data = BufferGeometry2.prototype.toJSON.call(this);
             const shapes = this.parameters.shapes;
             return toJSON(shapes, data);
           }
@@ -17252,7 +17262,7 @@
           }
           return data;
         }
-        class SphereGeometry extends BufferGeometry {
+        class SphereGeometry2 extends BufferGeometry2 {
           constructor(radius = 1, widthSegments = 8, heightSegments = 6, phiStart = 0, phiLength = Math.PI * 2, thetaStart = 0, thetaLength = Math.PI) {
             super();
             this.type = "SphereGeometry";
@@ -17270,8 +17280,8 @@
             const thetaEnd = Math.min(thetaStart + thetaLength, Math.PI);
             let index = 0;
             const grid = [];
-            const vertex = new Vector3();
-            const normal = new Vector3();
+            const vertex = new Vector32();
+            const normal = new Vector32();
             const indices = [];
             const vertices = [];
             const normals = [];
@@ -17331,7 +17341,7 @@
             const font = parameters.font;
             if (!(font && font.isFont)) {
               console.error("THREE.TextGeometry: font parameter is not an instance of THREE.Font.");
-              return new BufferGeometry();
+              return new BufferGeometry2();
             }
             const shapes = font.generateShapes(text, parameters.size);
             parameters.depth = parameters.height !== void 0 ? parameters.height : 50;
@@ -17342,7 +17352,7 @@
             this.type = "TextGeometry";
           }
         }
-        class TorusGeometry extends BufferGeometry {
+        class TorusGeometry extends BufferGeometry2 {
           constructor(radius = 1, tube = 0.4, radialSegments = 8, tubularSegments = 6, arc = Math.PI * 2) {
             super();
             this.type = "TorusGeometry";
@@ -17359,9 +17369,9 @@
             const vertices = [];
             const normals = [];
             const uvs = [];
-            const center = new Vector3();
-            const vertex = new Vector3();
-            const normal = new Vector3();
+            const center = new Vector32();
+            const vertex = new Vector32();
+            const normal = new Vector32();
             for (let j = 0; j <= radialSegments; j++) {
               for (let i = 0; i <= tubularSegments; i++) {
                 const u = i / tubularSegments * arc;
@@ -17394,7 +17404,7 @@
             this.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
           }
         }
-        class TorusKnotGeometry extends BufferGeometry {
+        class TorusKnotGeometry extends BufferGeometry2 {
           constructor(radius = 1, tube = 0.4, tubularSegments = 64, radialSegments = 8, p = 2, q = 3) {
             super();
             this.type = "TorusKnotGeometry";
@@ -17412,13 +17422,13 @@
             const vertices = [];
             const normals = [];
             const uvs = [];
-            const vertex = new Vector3();
-            const normal = new Vector3();
-            const P1 = new Vector3();
-            const P2 = new Vector3();
-            const B = new Vector3();
-            const T = new Vector3();
-            const N = new Vector3();
+            const vertex = new Vector32();
+            const normal = new Vector32();
+            const P1 = new Vector32();
+            const P2 = new Vector32();
+            const B = new Vector32();
+            const T = new Vector32();
+            const N = new Vector32();
             for (let i = 0; i <= tubularSegments; ++i) {
               const u = i / tubularSegments * p * Math.PI * 2;
               calculatePositionOnCurve(u, p, q, radius, P1);
@@ -17468,7 +17478,7 @@
             }
           }
         }
-        class TubeGeometry extends BufferGeometry {
+        class TubeGeometry extends BufferGeometry2 {
           constructor(path, tubularSegments = 64, radius = 1, radialSegments = 8, closed = false) {
             super();
             this.type = "TubeGeometry";
@@ -17483,10 +17493,10 @@
             this.tangents = frames.tangents;
             this.normals = frames.normals;
             this.binormals = frames.binormals;
-            const vertex = new Vector3();
-            const normal = new Vector3();
+            const vertex = new Vector32();
+            const normal = new Vector32();
             const uv = new Vector2();
-            let P = new Vector3();
+            let P = new Vector32();
             const vertices = [];
             const normals = [];
             const uvs = [];
@@ -17546,12 +17556,12 @@
             }
           }
           toJSON() {
-            const data = BufferGeometry.prototype.toJSON.call(this);
+            const data = BufferGeometry2.prototype.toJSON.call(this);
             data.path = this.parameters.path.toJSON();
             return data;
           }
         }
-        class WireframeGeometry extends BufferGeometry {
+        class WireframeGeometry extends BufferGeometry2 {
           constructor(geometry) {
             super();
             this.type = "WireframeGeometry";
@@ -17561,7 +17571,7 @@
             }
             const vertices = [];
             const edge = [0, 0], edges = {};
-            const vertex = new Vector3();
+            const vertex = new Vector32();
             if (geometry.index !== null) {
               const position = geometry.attributes.position;
               const indices = geometry.index;
@@ -17624,8 +17634,8 @@
           CircleBufferGeometry: CircleGeometry,
           ConeGeometry,
           ConeBufferGeometry: ConeGeometry,
-          CylinderGeometry,
-          CylinderBufferGeometry: CylinderGeometry,
+          CylinderGeometry: CylinderGeometry2,
+          CylinderBufferGeometry: CylinderGeometry2,
           DodecahedronGeometry,
           DodecahedronBufferGeometry: DodecahedronGeometry,
           EdgesGeometry,
@@ -17647,8 +17657,8 @@
           RingBufferGeometry: RingGeometry,
           ShapeGeometry,
           ShapeBufferGeometry: ShapeGeometry,
-          SphereGeometry,
-          SphereBufferGeometry: SphereGeometry,
+          SphereGeometry: SphereGeometry2,
+          SphereBufferGeometry: SphereGeometry2,
           TetrahedronGeometry,
           TetrahedronBufferGeometry: TetrahedronGeometry,
           TextGeometry,
@@ -18113,7 +18123,7 @@
           }
         }
         MeshMatcapMaterial.prototype.isMeshMatcapMaterial = true;
-        class LineDashedMaterial extends LineBasicMaterial {
+        class LineDashedMaterial extends LineBasicMaterial2 {
           constructor(parameters) {
             super();
             this.type = "LineDashedMaterial";
@@ -18146,10 +18156,10 @@
           MeshLambertMaterial,
           MeshDepthMaterial,
           MeshDistanceMaterial,
-          MeshBasicMaterial,
+          MeshBasicMaterial: MeshBasicMaterial2,
           MeshMatcapMaterial,
           LineDashedMaterial,
-          LineBasicMaterial,
+          LineBasicMaterial: LineBasicMaterial2,
           Material
         });
         const AnimationUtils = {
@@ -18308,14 +18318,14 @@
                 referenceValue = AnimationUtils.arraySlice(interpolant.resultBuffer, startIndex, endIndex);
               }
               if (referenceTrackType === "quaternion") {
-                const referenceQuat = new Quaternion().fromArray(referenceValue).normalize().conjugate();
+                const referenceQuat = new Quaternion2().fromArray(referenceValue).normalize().conjugate();
                 referenceQuat.toArray(referenceValue);
               }
               const numTimes = targetTrack.times.length;
               for (let j = 0; j < numTimes; ++j) {
                 const valueStart = j * targetValueSize + targetOffset;
                 if (referenceTrackType === "quaternion") {
-                  Quaternion.multiplyQuaternionsFlat(targetTrack.values, valueStart, referenceValue, 0, targetTrack.values, valueStart);
+                  Quaternion2.multiplyQuaternionsFlat(targetTrack.values, valueStart, referenceValue, 0, targetTrack.values, valueStart);
                 } else {
                   const valueEnd = targetValueSize - targetOffset * 2;
                   for (let k = 0; k < valueEnd; ++k) {
@@ -18762,7 +18772,7 @@
             const result = this.resultBuffer, values = this.sampleValues, stride = this.valueSize, alpha = (t - t0) / (t1 - t0);
             let offset = i1 * stride;
             for (let end = offset + stride; offset !== end; offset += 4) {
-              Quaternion.slerpFlat(result, 0, values, offset - stride, values, offset, alpha);
+              Quaternion2.slerpFlat(result, 0, values, offset - stride, values, offset, alpha);
             }
             return result;
           }
@@ -19651,7 +19661,7 @@
             if (t2 > 1) t2 = 1;
             const pt1 = this.getPoint(t1);
             const pt2 = this.getPoint(t2);
-            const tangent = optionalTarget || (pt1.isVector2 ? new Vector2() : new Vector3());
+            const tangent = optionalTarget || (pt1.isVector2 ? new Vector2() : new Vector32());
             tangent.copy(pt2).sub(pt1).normalize();
             return tangent;
           }
@@ -19660,19 +19670,19 @@
             return this.getTangent(t, optionalTarget);
           }
           computeFrenetFrames(segments, closed) {
-            const normal = new Vector3();
+            const normal = new Vector32();
             const tangents = [];
             const normals = [];
             const binormals = [];
-            const vec = new Vector3();
+            const vec = new Vector32();
             const mat = new Matrix4();
             for (let i = 0; i <= segments; i++) {
               const u = i / segments;
-              tangents[i] = this.getTangentAt(u, new Vector3());
+              tangents[i] = this.getTangentAt(u, new Vector32());
               tangents[i].normalize();
             }
-            normals[0] = new Vector3();
-            binormals[0] = new Vector3();
+            normals[0] = new Vector32();
+            binormals[0] = new Vector32();
             let min = Number.MAX_VALUE;
             const tx = Math.abs(tangents[0].x);
             const ty = Math.abs(tangents[0].y);
@@ -19861,7 +19871,7 @@
             }
           };
         }
-        const tmp = new Vector3();
+        const tmp = new Vector32();
         const px = new CubicPoly(), py = new CubicPoly(), pz = new CubicPoly();
         class CatmullRomCurve3 extends Curve {
           constructor(points = [], closed = false, curveType = "centripetal", tension = 0.5) {
@@ -19872,7 +19882,7 @@
             this.curveType = curveType;
             this.tension = tension;
           }
-          getPoint(t, optionalTarget = new Vector3()) {
+          getPoint(t, optionalTarget = new Vector32()) {
             const point = optionalTarget;
             const points = this.points;
             const l = points.length;
@@ -19948,7 +19958,7 @@
             this.points = [];
             for (let i = 0, l = json.points.length; i < l; i++) {
               const point = json.points[i];
-              this.points.push(new Vector3().fromArray(point));
+              this.points.push(new Vector32().fromArray(point));
             }
             this.closed = json.closed;
             this.curveType = json.curveType;
@@ -20036,7 +20046,7 @@
         }
         CubicBezierCurve.prototype.isCubicBezierCurve = true;
         class CubicBezierCurve3 extends Curve {
-          constructor(v0 = new Vector3(), v1 = new Vector3(), v2 = new Vector3(), v3 = new Vector3()) {
+          constructor(v0 = new Vector32(), v1 = new Vector32(), v2 = new Vector32(), v3 = new Vector32()) {
             super();
             this.type = "CubicBezierCurve3";
             this.v0 = v0;
@@ -20044,7 +20054,7 @@
             this.v2 = v2;
             this.v3 = v3;
           }
-          getPoint(t, optionalTarget = new Vector3()) {
+          getPoint(t, optionalTarget = new Vector32()) {
             const point = optionalTarget;
             const v0 = this.v0, v1 = this.v1, v2 = this.v2, v3 = this.v3;
             point.set(CubicBezier(t, v0.x, v1.x, v2.x, v3.x), CubicBezier(t, v0.y, v1.y, v2.y, v3.y), CubicBezier(t, v0.z, v1.z, v2.z, v3.z));
@@ -20123,14 +20133,14 @@
         }
         LineCurve.prototype.isLineCurve = true;
         class LineCurve3 extends Curve {
-          constructor(v1 = new Vector3(), v2 = new Vector3()) {
+          constructor(v1 = new Vector32(), v2 = new Vector32()) {
             super();
             this.type = "LineCurve3";
             this.isLineCurve3 = true;
             this.v1 = v1;
             this.v2 = v2;
           }
-          getPoint(t, optionalTarget = new Vector3()) {
+          getPoint(t, optionalTarget = new Vector32()) {
             const point = optionalTarget;
             if (t === 1) {
               point.copy(this.v2);
@@ -20201,14 +20211,14 @@
         }
         QuadraticBezierCurve.prototype.isQuadraticBezierCurve = true;
         class QuadraticBezierCurve3 extends Curve {
-          constructor(v0 = new Vector3(), v1 = new Vector3(), v2 = new Vector3()) {
+          constructor(v0 = new Vector32(), v1 = new Vector32(), v2 = new Vector32()) {
             super();
             this.type = "QuadraticBezierCurve3";
             this.v0 = v0;
             this.v1 = v1;
             this.v2 = v2;
           }
-          getPoint(t, optionalTarget = new Vector3()) {
+          getPoint(t, optionalTarget = new Vector32()) {
             const point = optionalTarget;
             const v0 = this.v0, v1 = this.v1, v2 = this.v2;
             point.set(QuadraticBezier(t, v0.x, v1.x, v2.x), QuadraticBezier(t, v0.y, v1.y, v2.y), QuadraticBezier(t, v0.z, v1.z, v2.z));
@@ -20612,8 +20622,8 @@
         }
         HemisphereLight.prototype.isHemisphereLight = true;
         const _projScreenMatrix$1 = /* @__PURE__ */ new Matrix4();
-        const _lightPositionWorld$1 = /* @__PURE__ */ new Vector3();
-        const _lookTarget$1 = /* @__PURE__ */ new Vector3();
+        const _lightPositionWorld$1 = /* @__PURE__ */ new Vector32();
+        const _lookTarget$1 = /* @__PURE__ */ new Vector32();
         class LightShadow {
           constructor(camera) {
             this.camera = camera;
@@ -20746,8 +20756,8 @@
         }
         SpotLight.prototype.isSpotLight = true;
         const _projScreenMatrix = /* @__PURE__ */ new Matrix4();
-        const _lightPositionWorld = /* @__PURE__ */ new Vector3();
-        const _lookTarget = /* @__PURE__ */ new Vector3();
+        const _lightPositionWorld = /* @__PURE__ */ new Vector32();
+        const _lookTarget = /* @__PURE__ */ new Vector32();
         class PointLightShadow extends LightShadow {
           constructor() {
             super(new PerspectiveCamera(90, 1, 0.5, 500));
@@ -20779,8 +20789,8 @@
               // negative Y
               new Vector4(1, 0, 1, 1)
             ];
-            this._cubeDirections = [new Vector3(1, 0, 0), new Vector3(-1, 0, 0), new Vector3(0, 0, 1), new Vector3(0, 0, -1), new Vector3(0, 1, 0), new Vector3(0, -1, 0)];
-            this._cubeUps = [new Vector3(0, 1, 0), new Vector3(0, 1, 0), new Vector3(0, 1, 0), new Vector3(0, 1, 0), new Vector3(0, 0, 1), new Vector3(0, 0, -1)];
+            this._cubeDirections = [new Vector32(1, 0, 0), new Vector32(-1, 0, 0), new Vector32(0, 0, 1), new Vector32(0, 0, -1), new Vector32(0, 1, 0), new Vector32(0, -1, 0)];
+            this._cubeUps = [new Vector32(0, 1, 0), new Vector32(0, 1, 0), new Vector32(0, 1, 0), new Vector32(0, 1, 0), new Vector32(0, 0, 1), new Vector32(0, 0, -1)];
           }
           updateMatrices(light, viewportIndex = 0) {
             const camera = this.camera;
@@ -20974,7 +20984,7 @@
           constructor() {
             this.coefficients = [];
             for (let i = 0; i < 9; i++) {
-              this.coefficients.push(new Vector3());
+              this.coefficients.push(new Vector32());
             }
           }
           set(coefficients) {
@@ -21220,7 +21230,7 @@
                     material.uniforms[name].value = new Vector2().fromArray(uniform.value);
                     break;
                   case "v3":
-                    material.uniforms[name].value = new Vector3().fromArray(uniform.value);
+                    material.uniforms[name].value = new Vector32().fromArray(uniform.value);
                     break;
                   case "v4":
                     material.uniforms[name].value = new Vector4().fromArray(uniform.value);
@@ -21312,7 +21322,7 @@
             return url.substr(0, index + 1);
           }
         }
-        class InstancedBufferGeometry extends BufferGeometry {
+        class InstancedBufferGeometry extends BufferGeometry2 {
           constructor() {
             super();
             this.type = "InstancedBufferGeometry";
@@ -21334,7 +21344,7 @@
           }
         }
         InstancedBufferGeometry.prototype.isInstancedBufferGeometry = true;
-        class InstancedBufferAttribute extends BufferAttribute {
+        class InstancedBufferAttribute extends BufferAttribute2 {
           constructor(array, itemSize, normalized, meshPerAttribute) {
             if (typeof normalized === "number") {
               meshPerAttribute = normalized;
@@ -21402,11 +21412,11 @@
               arrayBufferMap[uuid] = ab;
               return ab;
             }
-            const geometry = json.isInstancedBufferGeometry ? new InstancedBufferGeometry() : new BufferGeometry();
+            const geometry = json.isInstancedBufferGeometry ? new InstancedBufferGeometry() : new BufferGeometry2();
             const index = json.data.index;
             if (index !== void 0) {
               const typedArray = getTypedArray(index.type, index.array);
-              geometry.setIndex(new BufferAttribute(typedArray, 1));
+              geometry.setIndex(new BufferAttribute2(typedArray, 1));
             }
             const attributes = json.data.attributes;
             for (const key in attributes) {
@@ -21417,7 +21427,7 @@
                 bufferAttribute = new InterleavedBufferAttribute(interleavedBuffer, attribute.itemSize, attribute.offset, attribute.normalized);
               } else {
                 const typedArray = getTypedArray(attribute.type, attribute.array);
-                const bufferAttributeConstr = attribute.isInstancedBufferAttribute ? InstancedBufferAttribute : BufferAttribute;
+                const bufferAttributeConstr = attribute.isInstancedBufferAttribute ? InstancedBufferAttribute : BufferAttribute2;
                 bufferAttribute = new bufferAttributeConstr(typedArray, attribute.itemSize, attribute.normalized);
               }
               if (attribute.name !== void 0) bufferAttribute.name = attribute.name;
@@ -21441,7 +21451,7 @@
                     bufferAttribute = new InterleavedBufferAttribute(interleavedBuffer, attribute.itemSize, attribute.offset, attribute.normalized);
                   } else {
                     const typedArray = getTypedArray(attribute.type, attribute.array);
-                    bufferAttribute = new BufferAttribute(typedArray, attribute.itemSize, attribute.normalized);
+                    bufferAttribute = new BufferAttribute2(typedArray, attribute.itemSize, attribute.normalized);
                   }
                   if (attribute.name !== void 0) bufferAttribute.name = attribute.name;
                   array.push(bufferAttribute);
@@ -21462,7 +21472,7 @@
             }
             const boundingSphere = json.data.boundingSphere;
             if (boundingSphere !== void 0) {
-              const center = new Vector3();
+              const center = new Vector32();
               if (boundingSphere.center !== void 0) {
                 center.fromArray(boundingSphere.center);
               }
@@ -21848,7 +21858,7 @@
                 }
                 if (data.fog !== void 0) {
                   if (data.fog.type === "Fog") {
-                    object.fog = new Fog(data.fog.color, data.fog.near, data.fog.far);
+                    object.fog = new Fog2(data.fog.color, data.fog.near, data.fog.far);
                   } else if (data.fog.type === "FogExp2") {
                     object.fog = new FogExp2(data.fog.color, data.fog.density);
                   }
@@ -21899,7 +21909,7 @@
               case "Mesh":
                 geometry = getGeometry(data.geometry);
                 material = getMaterial(data.material);
-                object = new Mesh(geometry, material);
+                object = new Mesh2(geometry, material);
                 break;
               case "InstancedMesh":
                 geometry = getGeometry(data.geometry);
@@ -21908,14 +21918,14 @@
                 const instanceMatrix = data.instanceMatrix;
                 const instanceColor = data.instanceColor;
                 object = new InstancedMesh(geometry, material, count);
-                object.instanceMatrix = new BufferAttribute(new Float32Array(instanceMatrix.array), 16);
-                if (instanceColor !== void 0) object.instanceColor = new BufferAttribute(new Float32Array(instanceColor.array), instanceColor.itemSize);
+                object.instanceMatrix = new BufferAttribute2(new Float32Array(instanceMatrix.array), 16);
+                if (instanceColor !== void 0) object.instanceColor = new BufferAttribute2(new Float32Array(instanceColor.array), instanceColor.itemSize);
                 break;
               case "LOD":
                 object = new LOD();
                 break;
               case "Line":
-                object = new Line(getGeometry(data.geometry), getMaterial(data.material));
+                object = new Line2(getGeometry(data.geometry), getMaterial(data.material));
                 break;
               case "LineLoop":
                 object = new LineLoop(getGeometry(data.geometry), getMaterial(data.material));
@@ -22400,8 +22410,8 @@
             super(void 0, intensity);
             const color1 = new Color().set(skyColor);
             const color2 = new Color().set(groundColor);
-            const sky = new Vector3(color1.r, color1.g, color1.b);
-            const ground = new Vector3(color2.r, color2.g, color2.b);
+            const sky = new Vector32(color1.r, color1.g, color1.b);
+            const ground = new Vector32(color2.r, color2.g, color2.b);
             const c0 = Math.sqrt(Math.PI);
             const c1 = c0 * Math.sqrt(0.75);
             this.sh.coefficients[0].copy(sky).add(ground).multiplyScalar(c0);
@@ -22514,10 +22524,10 @@
         function now() {
           return (typeof performance === "undefined" ? Date : performance).now();
         }
-        const _position$1 = /* @__PURE__ */ new Vector3();
-        const _quaternion$1 = /* @__PURE__ */ new Quaternion();
-        const _scale$1 = /* @__PURE__ */ new Vector3();
-        const _orientation$1 = /* @__PURE__ */ new Vector3();
+        const _position$1 = /* @__PURE__ */ new Vector32();
+        const _quaternion$1 = /* @__PURE__ */ new Quaternion2();
+        const _scale$1 = /* @__PURE__ */ new Vector32();
+        const _orientation$1 = /* @__PURE__ */ new Vector32();
         class AudioListener extends Object3D {
           constructor() {
             super();
@@ -22801,10 +22811,10 @@
             return this;
           }
         }
-        const _position = /* @__PURE__ */ new Vector3();
-        const _quaternion = /* @__PURE__ */ new Quaternion();
-        const _scale = /* @__PURE__ */ new Vector3();
-        const _orientation = /* @__PURE__ */ new Vector3();
+        const _position = /* @__PURE__ */ new Vector32();
+        const _quaternion = /* @__PURE__ */ new Quaternion2();
+        const _scale = /* @__PURE__ */ new Vector32();
+        const _orientation = /* @__PURE__ */ new Vector32();
         class PositionalAudio extends Audio {
           constructor(listener) {
             super(listener);
@@ -23013,12 +23023,12 @@
             }
           }
           _slerp(buffer, dstOffset, srcOffset, t) {
-            Quaternion.slerpFlat(buffer, dstOffset, buffer, dstOffset, buffer, srcOffset, t);
+            Quaternion2.slerpFlat(buffer, dstOffset, buffer, dstOffset, buffer, srcOffset, t);
           }
           _slerpAdditive(buffer, dstOffset, srcOffset, t, stride) {
             const workOffset = this._workIndex * stride;
-            Quaternion.multiplyQuaternionsFlat(buffer, workOffset, buffer, dstOffset, buffer, srcOffset);
-            Quaternion.slerpFlat(buffer, dstOffset, buffer, dstOffset, buffer, workOffset, t);
+            Quaternion2.multiplyQuaternionsFlat(buffer, workOffset, buffer, dstOffset, buffer, srcOffset);
+            Quaternion2.slerpFlat(buffer, dstOffset, buffer, dstOffset, buffer, workOffset, t);
           }
           _lerp(buffer, dstOffset, srcOffset, t, stride) {
             const s = 1 - t;
@@ -24569,10 +24579,10 @@
           }
         }
         Box2.prototype.isBox2 = true;
-        const _startP = /* @__PURE__ */ new Vector3();
-        const _startEnd = /* @__PURE__ */ new Vector3();
+        const _startP = /* @__PURE__ */ new Vector32();
+        const _startEnd = /* @__PURE__ */ new Vector32();
         class Line3 {
-          constructor(start = new Vector3(), end = new Vector3()) {
+          constructor(start = new Vector32(), end = new Vector32()) {
             this.start = start;
             this.end = end;
           }
@@ -24589,14 +24599,14 @@
           getCenter(target) {
             if (target === void 0) {
               console.warn("THREE.Line3: .getCenter() target is now required");
-              target = new Vector3();
+              target = new Vector32();
             }
             return target.addVectors(this.start, this.end).multiplyScalar(0.5);
           }
           delta(target) {
             if (target === void 0) {
               console.warn("THREE.Line3: .delta() target is now required");
-              target = new Vector3();
+              target = new Vector32();
             }
             return target.subVectors(this.end, this.start);
           }
@@ -24609,7 +24619,7 @@
           at(t, target) {
             if (target === void 0) {
               console.warn("THREE.Line3: .at() target is now required");
-              target = new Vector3();
+              target = new Vector32();
             }
             return this.delta(target).multiplyScalar(t).add(this.start);
           }
@@ -24628,7 +24638,7 @@
             const t = this.closestPointToPointParameter(point, clampToLine);
             if (target === void 0) {
               console.warn("THREE.Line3: .closestPointToPoint() target is now required");
-              target = new Vector3();
+              target = new Vector32();
             }
             return this.delta(target).multiplyScalar(t).add(this.start);
           }
@@ -24662,7 +24672,7 @@
           }
         }
         ImmediateRenderObject.prototype.isImmediateRenderObject = true;
-        const _vector$3 = /* @__PURE__ */ new Vector3();
+        const _vector$3 = /* @__PURE__ */ new Vector32();
         class SpotLightHelper extends Object3D {
           constructor(light, color) {
             super();
@@ -24671,7 +24681,7 @@
             this.matrix = light.matrixWorld;
             this.matrixAutoUpdate = false;
             this.color = color;
-            const geometry = new BufferGeometry();
+            const geometry = new BufferGeometry2();
             const positions = [0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, -1, 1];
             for (let i = 0, j = 1, l = 32; i < l; i++, j++) {
               const p1 = i / l * Math.PI * 2;
@@ -24679,7 +24689,7 @@
               positions.push(Math.cos(p1), Math.sin(p1), 1, Math.cos(p2), Math.sin(p2), 1);
             }
             geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
-            const material = new LineBasicMaterial({
+            const material = new LineBasicMaterial2({
               fog: false,
               toneMapped: false
             });
@@ -24705,13 +24715,13 @@
             }
           }
         }
-        const _vector$2 = /* @__PURE__ */ new Vector3();
+        const _vector$2 = /* @__PURE__ */ new Vector32();
         const _boneMatrix = /* @__PURE__ */ new Matrix4();
         const _matrixWorldInv = /* @__PURE__ */ new Matrix4();
         class SkeletonHelper extends LineSegments {
           constructor(object) {
             const bones = getBoneList(object);
-            const geometry = new BufferGeometry();
+            const geometry = new BufferGeometry2();
             const vertices = [];
             const colors = [];
             const color1 = new Color(0, 0, 1);
@@ -24727,7 +24737,7 @@
             }
             geometry.setAttribute("position", new Float32BufferAttribute(vertices, 3));
             geometry.setAttribute("color", new Float32BufferAttribute(colors, 3));
-            const material = new LineBasicMaterial({
+            const material = new LineBasicMaterial2({
               vertexColors: true,
               depthTest: false,
               depthWrite: false,
@@ -24773,10 +24783,10 @@
           }
           return boneList;
         }
-        class PointLightHelper extends Mesh {
+        class PointLightHelper extends Mesh2 {
           constructor(light, sphereSize, color) {
-            const geometry = new SphereGeometry(sphereSize, 4, 2);
-            const material = new MeshBasicMaterial({
+            const geometry = new SphereGeometry2(sphereSize, 4, 2);
+            const material = new MeshBasicMaterial2({
               wireframe: true,
               fog: false,
               toneMapped: false
@@ -24802,7 +24812,7 @@
             }
           }
         }
-        const _vector$1 = /* @__PURE__ */ new Vector3();
+        const _vector$1 = /* @__PURE__ */ new Vector32();
         const _color1 = /* @__PURE__ */ new Color();
         const _color2 = /* @__PURE__ */ new Color();
         class HemisphereLightHelper extends Object3D {
@@ -24815,7 +24825,7 @@
             this.color = color;
             const geometry = new OctahedronGeometry(size);
             geometry.rotateY(Math.PI * 0.5);
-            this.material = new MeshBasicMaterial({
+            this.material = new MeshBasicMaterial2({
               wireframe: true,
               fog: false,
               toneMapped: false
@@ -24823,8 +24833,8 @@
             if (this.color === void 0) this.material.vertexColors = true;
             const position = geometry.getAttribute("position");
             const colors = new Float32Array(position.count * 3);
-            geometry.setAttribute("color", new BufferAttribute(colors, 3));
-            this.add(new Mesh(geometry, this.material));
+            geometry.setAttribute("color", new BufferAttribute2(colors, 3));
+            this.add(new Mesh2(geometry, this.material));
             this.update();
           }
           dispose() {
@@ -24869,10 +24879,10 @@
               color.toArray(colors, j);
               j += 3;
             }
-            const geometry = new BufferGeometry();
+            const geometry = new BufferGeometry2();
             geometry.setAttribute("position", new Float32BufferAttribute(vertices, 3));
             geometry.setAttribute("color", new Float32BufferAttribute(colors, 3));
-            const material = new LineBasicMaterial({
+            const material = new LineBasicMaterial2({
               vertexColors: true,
               toneMapped: false
             });
@@ -24912,10 +24922,10 @@
                 colors.push(color.r, color.g, color.b);
               }
             }
-            const geometry = new BufferGeometry();
+            const geometry = new BufferGeometry2();
             geometry.setAttribute("position", new Float32BufferAttribute(vertices, 3));
             geometry.setAttribute("color", new Float32BufferAttribute(colors, 3));
-            const material = new LineBasicMaterial({
+            const material = new LineBasicMaterial2({
               vertexColors: true,
               toneMapped: false
             });
@@ -24923,9 +24933,9 @@
             this.type = "PolarGridHelper";
           }
         }
-        const _v1 = /* @__PURE__ */ new Vector3();
-        const _v2 = /* @__PURE__ */ new Vector3();
-        const _v3 = /* @__PURE__ */ new Vector3();
+        const _v1 = /* @__PURE__ */ new Vector32();
+        const _v2 = /* @__PURE__ */ new Vector32();
+        const _v3 = /* @__PURE__ */ new Vector32();
         class DirectionalLightHelper extends Object3D {
           constructor(light, size, color) {
             super();
@@ -24935,17 +24945,17 @@
             this.matrixAutoUpdate = false;
             this.color = color;
             if (size === void 0) size = 1;
-            let geometry = new BufferGeometry();
+            let geometry = new BufferGeometry2();
             geometry.setAttribute("position", new Float32BufferAttribute([-size, size, 0, size, size, 0, size, -size, 0, -size, -size, 0, -size, size, 0], 3));
-            const material = new LineBasicMaterial({
+            const material = new LineBasicMaterial2({
               fog: false,
               toneMapped: false
             });
-            this.lightPlane = new Line(geometry, material);
+            this.lightPlane = new Line2(geometry, material);
             this.add(this.lightPlane);
-            geometry = new BufferGeometry();
+            geometry = new BufferGeometry2();
             geometry.setAttribute("position", new Float32BufferAttribute([0, 0, 0, 0, 0, 1], 3));
-            this.targetLine = new Line(geometry, material);
+            this.targetLine = new Line2(geometry, material);
             this.add(this.targetLine);
             this.update();
           }
@@ -24971,12 +24981,12 @@
             this.targetLine.scale.z = _v3.length();
           }
         }
-        const _vector = /* @__PURE__ */ new Vector3();
+        const _vector = /* @__PURE__ */ new Vector32();
         const _camera = /* @__PURE__ */ new Camera();
         class CameraHelper extends LineSegments {
           constructor(camera) {
-            const geometry = new BufferGeometry();
-            const material = new LineBasicMaterial({
+            const geometry = new BufferGeometry2();
+            const material = new LineBasicMaterial2({
               color: 16777215,
               vertexColors: true,
               toneMapped: false
@@ -25085,10 +25095,10 @@
           constructor(object, color = 16776960) {
             const indices = new Uint16Array([0, 1, 1, 2, 2, 3, 3, 0, 4, 5, 5, 6, 6, 7, 7, 4, 0, 4, 1, 5, 2, 6, 3, 7]);
             const positions = new Float32Array(8 * 3);
-            const geometry = new BufferGeometry();
-            geometry.setIndex(new BufferAttribute(indices, 1));
-            geometry.setAttribute("position", new BufferAttribute(positions, 3));
-            super(geometry, new LineBasicMaterial({
+            const geometry = new BufferGeometry2();
+            geometry.setIndex(new BufferAttribute2(indices, 1));
+            geometry.setAttribute("position", new BufferAttribute2(positions, 3));
+            super(geometry, new LineBasicMaterial2({
               color,
               toneMapped: false
             }));
@@ -25151,10 +25161,10 @@
           constructor(box, color = 16776960) {
             const indices = new Uint16Array([0, 1, 1, 2, 2, 3, 3, 0, 4, 5, 5, 6, 6, 7, 7, 4, 0, 4, 1, 5, 2, 6, 3, 7]);
             const positions = [1, 1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1, 1, 1, -1, -1, 1, -1, -1, -1, -1, 1, -1, -1];
-            const geometry = new BufferGeometry();
-            geometry.setIndex(new BufferAttribute(indices, 1));
+            const geometry = new BufferGeometry2();
+            geometry.setIndex(new BufferAttribute2(indices, 1));
             geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
-            super(geometry, new LineBasicMaterial({
+            super(geometry, new LineBasicMaterial2({
               color,
               toneMapped: false
             }));
@@ -25171,14 +25181,14 @@
             super.updateMatrixWorld(force);
           }
         }
-        class PlaneHelper extends Line {
+        class PlaneHelper extends Line2 {
           constructor(plane, size = 1, hex = 16776960) {
             const color = hex;
             const positions = [1, -1, 1, -1, 1, 1, -1, -1, 1, 1, 1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1, 1, 1, 1, 0, 0, 1, 0, 0, 0];
-            const geometry = new BufferGeometry();
+            const geometry = new BufferGeometry2();
             geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
             geometry.computeBoundingSphere();
-            super(geometry, new LineBasicMaterial({
+            super(geometry, new LineBasicMaterial2({
               color,
               toneMapped: false
             }));
@@ -25186,10 +25196,10 @@
             this.plane = plane;
             this.size = size;
             const positions2 = [1, 1, 1, -1, 1, 1, -1, -1, 1, 1, 1, 1, -1, -1, 1, 1, -1, 1];
-            const geometry2 = new BufferGeometry();
+            const geometry2 = new BufferGeometry2();
             geometry2.setAttribute("position", new Float32BufferAttribute(positions2, 3));
             geometry2.computeBoundingSphere();
-            this.add(new Mesh(geometry2, new MeshBasicMaterial({
+            this.add(new Mesh2(geometry2, new MeshBasicMaterial2({
               color,
               opacity: 0.2,
               transparent: true,
@@ -25206,27 +25216,27 @@
             super.updateMatrixWorld(force);
           }
         }
-        const _axis = /* @__PURE__ */ new Vector3();
+        const _axis = /* @__PURE__ */ new Vector32();
         let _lineGeometry, _coneGeometry;
         class ArrowHelper extends Object3D {
           // dir is assumed to be normalized
-          constructor(dir = new Vector3(0, 0, 1), origin = new Vector3(0, 0, 0), length = 1, color = 16776960, headLength = length * 0.2, headWidth = headLength * 0.2) {
+          constructor(dir = new Vector32(0, 0, 1), origin = new Vector32(0, 0, 0), length = 1, color = 16776960, headLength = length * 0.2, headWidth = headLength * 0.2) {
             super();
             this.type = "ArrowHelper";
             if (_lineGeometry === void 0) {
-              _lineGeometry = new BufferGeometry();
+              _lineGeometry = new BufferGeometry2();
               _lineGeometry.setAttribute("position", new Float32BufferAttribute([0, 0, 0, 0, 1, 0], 3));
-              _coneGeometry = new CylinderGeometry(0, 0.5, 1, 5, 1);
+              _coneGeometry = new CylinderGeometry2(0, 0.5, 1, 5, 1);
               _coneGeometry.translate(0, -0.5, 0);
             }
             this.position.copy(origin);
-            this.line = new Line(_lineGeometry, new LineBasicMaterial({
+            this.line = new Line2(_lineGeometry, new LineBasicMaterial2({
               color,
               toneMapped: false
             }));
             this.line.matrixAutoUpdate = false;
             this.add(this.line);
-            this.cone = new Mesh(_coneGeometry, new MeshBasicMaterial({
+            this.cone = new Mesh2(_coneGeometry, new MeshBasicMaterial2({
               color,
               toneMapped: false
             }));
@@ -25268,10 +25278,10 @@
           constructor(size = 1) {
             const vertices = [0, 0, 0, size, 0, 0, 0, 0, 0, 0, size, 0, 0, 0, 0, 0, 0, size];
             const colors = [1, 0, 0, 1, 0.6, 0, 0, 1, 0, 0.6, 1, 0, 0, 0, 1, 0, 0.6, 1];
-            const geometry = new BufferGeometry();
+            const geometry = new BufferGeometry2();
             geometry.setAttribute("position", new Float32BufferAttribute(vertices, 3));
             geometry.setAttribute("color", new Float32BufferAttribute(colors, 3));
-            const material = new LineBasicMaterial({
+            const material = new LineBasicMaterial2({
               vertexColors: true,
               toneMapped: false
             });
@@ -25324,12 +25334,12 @@
           [RGBDEncoding]: 5,
           [GammaEncoding]: 6
         };
-        const backgroundMaterial = new MeshBasicMaterial({
+        const backgroundMaterial = new MeshBasicMaterial2({
           side: BackSide,
           depthWrite: false,
           depthTest: false
         });
-        const backgroundBox = new Mesh(new BoxGeometry(), backgroundMaterial);
+        const backgroundBox = new Mesh2(new BoxGeometry(), backgroundMaterial);
         const _flatCamera = /* @__PURE__ */ new OrthographicCamera();
         const {
           _lodPlanes,
@@ -25340,7 +25350,7 @@
         let _oldTarget = null;
         const PHI = (1 + Math.sqrt(5)) / 2;
         const INV_PHI = 1 / PHI;
-        const _axisDirections = [/* @__PURE__ */ new Vector3(1, 1, 1), /* @__PURE__ */ new Vector3(-1, 1, 1), /* @__PURE__ */ new Vector3(1, 1, -1), /* @__PURE__ */ new Vector3(-1, 1, -1), /* @__PURE__ */ new Vector3(0, PHI, INV_PHI), /* @__PURE__ */ new Vector3(0, PHI, -INV_PHI), /* @__PURE__ */ new Vector3(INV_PHI, 0, PHI), /* @__PURE__ */ new Vector3(-INV_PHI, 0, PHI), /* @__PURE__ */ new Vector3(PHI, INV_PHI, 0), /* @__PURE__ */ new Vector3(-PHI, INV_PHI, 0)];
+        const _axisDirections = [/* @__PURE__ */ new Vector32(1, 1, 1), /* @__PURE__ */ new Vector32(-1, 1, 1), /* @__PURE__ */ new Vector32(1, 1, -1), /* @__PURE__ */ new Vector32(-1, 1, -1), /* @__PURE__ */ new Vector32(0, PHI, INV_PHI), /* @__PURE__ */ new Vector32(0, PHI, -INV_PHI), /* @__PURE__ */ new Vector32(INV_PHI, 0, PHI), /* @__PURE__ */ new Vector32(-INV_PHI, 0, PHI), /* @__PURE__ */ new Vector32(PHI, INV_PHI, 0), /* @__PURE__ */ new Vector32(-PHI, INV_PHI, 0)];
         function convertLinearToRGBE(color) {
           const maxComponent = Math.max(color.r, color.g, color.b);
           const fExp = Math.min(Math.max(Math.ceil(Math.log2(maxComponent)), -128), 127);
@@ -25455,7 +25465,7 @@
             return cubeUVRenderTarget;
           }
           _compileMaterial(material) {
-            const tmpMesh = new Mesh(_lodPlanes[0], material);
+            const tmpMesh = new Mesh2(_lodPlanes[0], material);
             this._renderer.compile(tmpMesh, _flatCamera);
           }
           _sceneToCubeUV(scene, near, far, cubeUVRenderTarget) {
@@ -25523,7 +25533,7 @@
               }
             }
             const material = texture.isCubeTexture ? this._cubemapShader : this._equirectShader;
-            const mesh = new Mesh(_lodPlanes[0], material);
+            const mesh = new Mesh2(_lodPlanes[0], material);
             const uniforms = material.uniforms;
             uniforms["envMap"].value = texture;
             if (!texture.isCubeTexture) {
@@ -25565,7 +25575,7 @@
               console.error("blur direction must be either latitudinal or longitudinal!");
             }
             const STANDARD_DEVIATIONS = 3;
-            const blurMesh = new Mesh(_lodPlanes[lodOut], blurMaterial);
+            const blurMesh = new Mesh2(_lodPlanes[lodOut], blurMaterial);
             const blurUniforms = blurMaterial.uniforms;
             const pixels = _sizeLods[lodIn] - 1;
             const radiansPerPixel = isFinite(sigmaRadians) ? Math.PI / (2 * pixels) : 2 * Math.PI / (2 * MAX_SAMPLES - 1);
@@ -25648,10 +25658,10 @@
               const fill = [face, face, face, face, face, face];
               faceIndex.set(fill, faceIndexSize * vertices * face);
             }
-            const planes = new BufferGeometry();
-            planes.setAttribute("position", new BufferAttribute(position, positionSize));
-            planes.setAttribute("uv", new BufferAttribute(uv, uvSize));
-            planes.setAttribute("faceIndex", new BufferAttribute(faceIndex, faceIndexSize));
+            const planes = new BufferGeometry2();
+            planes.setAttribute("position", new BufferAttribute2(position, positionSize));
+            planes.setAttribute("uv", new BufferAttribute2(uv, uvSize));
+            planes.setAttribute("faceIndex", new BufferAttribute2(faceIndex, faceIndexSize));
             _lodPlanes2.push(planes);
             if (lod > LOD_MIN) {
               lod--;
@@ -25676,7 +25686,7 @@
         }
         function _getBlurShader(maxSamples) {
           const weights = new Float32Array(maxSamples);
-          const poleAxis = new Vector3(0, 1, 0);
+          const poleAxis = new Vector32(0, 1, 0);
           const shaderMaterial = new RawShaderMaterial({
             name: "SphericalGaussianBlur",
             defines: {
@@ -26089,11 +26099,11 @@
         }
         function Vertex(x, y, z) {
           console.warn("THREE.Vertex has been removed. Use THREE.Vector3 instead.");
-          return new Vector3(x, y, z);
+          return new Vector32(x, y, z);
         }
         function DynamicBufferAttribute(array, itemSize) {
           console.warn("THREE.DynamicBufferAttribute has been removed. Use new THREE.BufferAttribute().setUsage( THREE.DynamicDrawUsage ) instead.");
-          return new BufferAttribute(array, itemSize).setUsage(DynamicDrawUsage);
+          return new BufferAttribute2(array, itemSize).setUsage(DynamicDrawUsage2);
         }
         function Int8Attribute(array, itemSize) {
           console.warn("THREE.Int8Attribute has been removed. Use new THREE.Int8BufferAttribute() instead.");
@@ -26152,7 +26162,7 @@
         }
         function EdgesHelper(object, hex) {
           console.warn("THREE.EdgesHelper has been removed. Use THREE.EdgesGeometry instead.");
-          return new LineSegments(new EdgesGeometry(object.geometry), new LineBasicMaterial({
+          return new LineSegments(new EdgesGeometry(object.geometry), new LineBasicMaterial2({
             color: hex !== void 0 ? hex : 16777215
           }));
         }
@@ -26164,7 +26174,7 @@
         };
         function WireframeHelper(object, hex) {
           console.warn("THREE.WireframeHelper has been removed. Use THREE.WireframeGeometry instead.");
-          return new LineSegments(new WireframeGeometry(object.geometry), new LineBasicMaterial({
+          return new LineSegments(new WireframeGeometry(object.geometry), new LineBasicMaterial2({
             color: hex !== void 0 ? hex : 16777215
           }));
         }
@@ -26268,7 +26278,7 @@
         };
         Matrix4.prototype.getPosition = function() {
           console.warn("THREE.Matrix4: .getPosition() has been removed. Use Vector3.setFromMatrixPosition( matrix ) instead.");
-          return new Vector3().setFromMatrixColumn(this, 3);
+          return new Vector32().setFromMatrixColumn(this, 3);
         };
         Matrix4.prototype.setRotationFromQuaternion = function(q) {
           console.warn("THREE.Matrix4: .setRotationFromQuaternion() has been renamed to .makeRotationFromQuaternion().");
@@ -26330,11 +26340,11 @@
           console.warn("THREE.Plane: .isIntersectionLine() has been renamed to .intersectsLine().");
           return this.intersectsLine(line);
         };
-        Quaternion.prototype.multiplyVector3 = function(vector) {
+        Quaternion2.prototype.multiplyVector3 = function(vector) {
           console.warn("THREE.Quaternion: .multiplyVector3() has been removed. Use is now vector.applyQuaternion( quaternion ) instead.");
           return vector.applyQuaternion(this);
         };
-        Quaternion.prototype.inverse = function() {
+        Quaternion2.prototype.inverse = function() {
           console.warn("THREE.Quaternion: .inverse() has been renamed to invert().");
           return this.invert();
         };
@@ -26402,37 +26412,37 @@
           console.warn("THREE.Vector2: .lengthManhattan() has been renamed to .manhattanLength().");
           return this.manhattanLength();
         };
-        Vector3.prototype.setEulerFromRotationMatrix = function() {
+        Vector32.prototype.setEulerFromRotationMatrix = function() {
           console.error("THREE.Vector3: .setEulerFromRotationMatrix() has been removed. Use Euler.setFromRotationMatrix() instead.");
         };
-        Vector3.prototype.setEulerFromQuaternion = function() {
+        Vector32.prototype.setEulerFromQuaternion = function() {
           console.error("THREE.Vector3: .setEulerFromQuaternion() has been removed. Use Euler.setFromQuaternion() instead.");
         };
-        Vector3.prototype.getPositionFromMatrix = function(m) {
+        Vector32.prototype.getPositionFromMatrix = function(m) {
           console.warn("THREE.Vector3: .getPositionFromMatrix() has been renamed to .setFromMatrixPosition().");
           return this.setFromMatrixPosition(m);
         };
-        Vector3.prototype.getScaleFromMatrix = function(m) {
+        Vector32.prototype.getScaleFromMatrix = function(m) {
           console.warn("THREE.Vector3: .getScaleFromMatrix() has been renamed to .setFromMatrixScale().");
           return this.setFromMatrixScale(m);
         };
-        Vector3.prototype.getColumnFromMatrix = function(index, matrix) {
+        Vector32.prototype.getColumnFromMatrix = function(index, matrix) {
           console.warn("THREE.Vector3: .getColumnFromMatrix() has been renamed to .setFromMatrixColumn().");
           return this.setFromMatrixColumn(matrix, index);
         };
-        Vector3.prototype.applyProjection = function(m) {
+        Vector32.prototype.applyProjection = function(m) {
           console.warn("THREE.Vector3: .applyProjection() has been removed. Use .applyMatrix4( m ) instead.");
           return this.applyMatrix4(m);
         };
-        Vector3.prototype.fromAttribute = function(attribute, index, offset) {
+        Vector32.prototype.fromAttribute = function(attribute, index, offset) {
           console.warn("THREE.Vector3: .fromAttribute() has been renamed to .fromBufferAttribute().");
           return this.fromBufferAttribute(attribute, index, offset);
         };
-        Vector3.prototype.distanceToManhattan = function(v) {
+        Vector32.prototype.distanceToManhattan = function(v) {
           console.warn("THREE.Vector3: .distanceToManhattan() has been renamed to .manhattanDistanceTo().");
           return this.manhattanDistanceTo(v);
         };
-        Vector3.prototype.lengthManhattan = function() {
+        Vector32.prototype.lengthManhattan = function() {
           console.warn("THREE.Vector3: .lengthManhattan() has been renamed to .manhattanLength().");
           return this.manhattanLength();
         };
@@ -26482,10 +26492,10 @@
             }
           }
         });
-        Mesh.prototype.setDrawMode = function() {
+        Mesh2.prototype.setDrawMode = function() {
           console.error("THREE.Mesh: .setDrawMode() has been removed. The renderer now always assumes THREE.TrianglesDrawMode. Transform your geometry via BufferGeometryUtils.toTrianglesDrawMode() if necessary.");
         };
-        Object.defineProperties(Mesh.prototype, {
+        Object.defineProperties(Mesh2.prototype, {
           drawMode: {
             get: function() {
               console.error("THREE.Mesh: .drawMode has been removed. The renderer now always assumes THREE.TrianglesDrawMode.");
@@ -26581,7 +26591,7 @@
             }
           }
         });
-        Object.defineProperties(BufferAttribute.prototype, {
+        Object.defineProperties(BufferAttribute2.prototype, {
           length: {
             get: function() {
               console.warn("THREE.BufferAttribute: .length has been deprecated. Use .count instead.");
@@ -26591,33 +26601,33 @@
           dynamic: {
             get: function() {
               console.warn("THREE.BufferAttribute: .dynamic has been deprecated. Use .usage instead.");
-              return this.usage === DynamicDrawUsage;
+              return this.usage === DynamicDrawUsage2;
             },
             set: function() {
               console.warn("THREE.BufferAttribute: .dynamic has been deprecated. Use .usage instead.");
-              this.setUsage(DynamicDrawUsage);
+              this.setUsage(DynamicDrawUsage2);
             }
           }
         });
-        BufferAttribute.prototype.setDynamic = function(value) {
+        BufferAttribute2.prototype.setDynamic = function(value) {
           console.warn("THREE.BufferAttribute: .setDynamic() has been deprecated. Use .setUsage() instead.");
-          this.setUsage(value === true ? DynamicDrawUsage : StaticDrawUsage);
+          this.setUsage(value === true ? DynamicDrawUsage2 : StaticDrawUsage);
           return this;
         };
-        BufferAttribute.prototype.copyIndicesArray = function() {
+        BufferAttribute2.prototype.copyIndicesArray = function() {
           console.error("THREE.BufferAttribute: .copyIndicesArray() has been removed.");
-        }, BufferAttribute.prototype.setArray = function() {
+        }, BufferAttribute2.prototype.setArray = function() {
           console.error("THREE.BufferAttribute: .setArray has been removed. Use BufferGeometry .setAttribute to replace/resize attribute buffers");
         };
-        BufferGeometry.prototype.addIndex = function(index) {
+        BufferGeometry2.prototype.addIndex = function(index) {
           console.warn("THREE.BufferGeometry: .addIndex() has been renamed to .setIndex().");
           this.setIndex(index);
         };
-        BufferGeometry.prototype.addAttribute = function(name, attribute) {
+        BufferGeometry2.prototype.addAttribute = function(name, attribute) {
           console.warn("THREE.BufferGeometry: .addAttribute() has been renamed to .setAttribute().");
           if (!(attribute && attribute.isBufferAttribute) && !(attribute && attribute.isInterleavedBufferAttribute)) {
             console.warn("THREE.BufferGeometry: .addAttribute() now expects ( name, attribute ).");
-            return this.setAttribute(name, new BufferAttribute(arguments[1], arguments[2]));
+            return this.setAttribute(name, new BufferAttribute2(arguments[1], arguments[2]));
           }
           if (name === "index") {
             console.warn("THREE.BufferGeometry.addAttribute: Use .setIndex() for index attribute.");
@@ -26626,29 +26636,29 @@
           }
           return this.setAttribute(name, attribute);
         };
-        BufferGeometry.prototype.addDrawCall = function(start, count, indexOffset) {
+        BufferGeometry2.prototype.addDrawCall = function(start, count, indexOffset) {
           if (indexOffset !== void 0) {
             console.warn("THREE.BufferGeometry: .addDrawCall() no longer supports indexOffset.");
           }
           console.warn("THREE.BufferGeometry: .addDrawCall() is now .addGroup().");
           this.addGroup(start, count);
         };
-        BufferGeometry.prototype.clearDrawCalls = function() {
+        BufferGeometry2.prototype.clearDrawCalls = function() {
           console.warn("THREE.BufferGeometry: .clearDrawCalls() is now .clearGroups().");
           this.clearGroups();
         };
-        BufferGeometry.prototype.computeOffsets = function() {
+        BufferGeometry2.prototype.computeOffsets = function() {
           console.warn("THREE.BufferGeometry: .computeOffsets() has been removed.");
         };
-        BufferGeometry.prototype.removeAttribute = function(name) {
+        BufferGeometry2.prototype.removeAttribute = function(name) {
           console.warn("THREE.BufferGeometry: .removeAttribute() has been renamed to .deleteAttribute().");
           return this.deleteAttribute(name);
         };
-        BufferGeometry.prototype.applyMatrix = function(matrix) {
+        BufferGeometry2.prototype.applyMatrix = function(matrix) {
           console.warn("THREE.BufferGeometry: .applyMatrix() has been renamed to .applyMatrix4().");
           return this.applyMatrix4(matrix);
         };
-        Object.defineProperties(BufferGeometry.prototype, {
+        Object.defineProperties(BufferGeometry2.prototype, {
           drawcalls: {
             get: function() {
               console.error("THREE.BufferGeometry: .drawcalls has been renamed to .groups.");
@@ -26664,7 +26674,7 @@
         });
         InterleavedBuffer.prototype.setDynamic = function(value) {
           console.warn("THREE.InterleavedBuffer: .setDynamic() has been deprecated. Use .setUsage() instead.");
-          this.setUsage(value === true ? DynamicDrawUsage : StaticDrawUsage);
+          this.setUsage(value === true ? DynamicDrawUsage2 : StaticDrawUsage);
           return this;
         };
         InterleavedBuffer.prototype.setArray = function() {
@@ -27153,8 +27163,8 @@
         exports2.BoxBufferGeometry = BoxGeometry;
         exports2.BoxGeometry = BoxGeometry;
         exports2.BoxHelper = BoxHelper;
-        exports2.BufferAttribute = BufferAttribute;
-        exports2.BufferGeometry = BufferGeometry;
+        exports2.BufferAttribute = BufferAttribute2;
+        exports2.BufferGeometry = BufferGeometry2;
         exports2.BufferGeometryLoader = BufferGeometryLoader;
         exports2.ByteType = ByteType;
         exports2.Cache = Cache;
@@ -27192,8 +27202,8 @@
         exports2.CurvePath = CurvePath;
         exports2.CustomBlending = CustomBlending;
         exports2.CustomToneMapping = CustomToneMapping;
-        exports2.CylinderBufferGeometry = CylinderGeometry;
-        exports2.CylinderGeometry = CylinderGeometry;
+        exports2.CylinderBufferGeometry = CylinderGeometry2;
+        exports2.CylinderGeometry = CylinderGeometry2;
         exports2.Cylindrical = Cylindrical;
         exports2.DataTexture = DataTexture;
         exports2.DataTexture2DArray = DataTexture2DArray;
@@ -27216,7 +27226,7 @@
         exports2.DstColorFactor = DstColorFactor;
         exports2.DynamicBufferAttribute = DynamicBufferAttribute;
         exports2.DynamicCopyUsage = DynamicCopyUsage;
-        exports2.DynamicDrawUsage = DynamicDrawUsage;
+        exports2.DynamicDrawUsage = DynamicDrawUsage2;
         exports2.DynamicReadUsage = DynamicReadUsage;
         exports2.EdgesGeometry = EdgesGeometry;
         exports2.EdgesHelper = EdgesHelper;
@@ -27238,7 +27248,7 @@
         exports2.Float64Attribute = Float64Attribute;
         exports2.Float64BufferAttribute = Float64BufferAttribute;
         exports2.FloatType = FloatType;
-        exports2.Fog = Fog;
+        exports2.Fog = Fog2;
         exports2.FogExp2 = FogExp2;
         exports2.Font = Font;
         exports2.FontLoader = FontLoader;
@@ -27298,9 +27308,9 @@
         exports2.LessStencilFunc = LessStencilFunc;
         exports2.Light = Light;
         exports2.LightProbe = LightProbe;
-        exports2.Line = Line;
+        exports2.Line = Line2;
         exports2.Line3 = Line3;
-        exports2.LineBasicMaterial = LineBasicMaterial;
+        exports2.LineBasicMaterial = LineBasicMaterial2;
         exports2.LineCurve = LineCurve;
         exports2.LineCurve3 = LineCurve3;
         exports2.LineDashedMaterial = LineDashedMaterial;
@@ -27333,8 +27343,8 @@
         exports2.Matrix3 = Matrix3;
         exports2.Matrix4 = Matrix4;
         exports2.MaxEquation = MaxEquation;
-        exports2.Mesh = Mesh;
-        exports2.MeshBasicMaterial = MeshBasicMaterial;
+        exports2.Mesh = Mesh2;
+        exports2.MeshBasicMaterial = MeshBasicMaterial2;
         exports2.MeshDepthMaterial = MeshDepthMaterial;
         exports2.MeshDistanceMaterial = MeshDistanceMaterial;
         exports2.MeshFaceMaterial = MeshFaceMaterial;
@@ -27406,7 +27416,7 @@
         exports2.PropertyMixer = PropertyMixer;
         exports2.QuadraticBezierCurve = QuadraticBezierCurve;
         exports2.QuadraticBezierCurve3 = QuadraticBezierCurve3;
-        exports2.Quaternion = Quaternion;
+        exports2.Quaternion = Quaternion2;
         exports2.QuaternionKeyframeTrack = QuaternionKeyframeTrack;
         exports2.QuaternionLinearInterpolant = QuaternionLinearInterpolant;
         exports2.REVISION = REVISION;
@@ -27491,8 +27501,8 @@
         exports2.SkinnedMesh = SkinnedMesh;
         exports2.SmoothShading = SmoothShading;
         exports2.Sphere = Sphere;
-        exports2.SphereBufferGeometry = SphereGeometry;
-        exports2.SphereGeometry = SphereGeometry;
+        exports2.SphereBufferGeometry = SphereGeometry2;
+        exports2.SphereGeometry = SphereGeometry2;
         exports2.Spherical = Spherical;
         exports2.SphericalHarmonics3 = SphericalHarmonics3;
         exports2.SplineCurve = SplineCurve;
@@ -27552,7 +27562,7 @@
         exports2.UnsignedShortType = UnsignedShortType;
         exports2.VSMShadowMap = VSMShadowMap;
         exports2.Vector2 = Vector2;
-        exports2.Vector3 = Vector3;
+        exports2.Vector3 = Vector32;
         exports2.Vector4 = Vector4;
         exports2.VectorKeyframeTrack = VectorKeyframeTrack;
         exports2.Vertex = Vertex;
@@ -28648,11 +28658,11 @@
   // node_modules/prismarine-viewer/viewer/lib/utils.web.js
   var require_utils_web = __commonJS({
     "node_modules/prismarine-viewer/viewer/lib/utils.web.js"(exports, module) {
-      var THREE2 = require_three();
+      var THREE4 = require_three();
       var textureCache = {};
       function loadTexture(texture, cb) {
         if (!textureCache[texture]) {
-          textureCache[texture] = new THREE2.TextureLoader().load(texture);
+          textureCache[texture] = new THREE4.TextureLoader().load(texture);
         }
         cb(textureCache[texture]);
       }
@@ -29058,7 +29068,7 @@
   // node_modules/prismarine-viewer/viewer/lib/worldrenderer.js
   var require_worldrenderer = __commonJS({
     "node_modules/prismarine-viewer/viewer/lib/worldrenderer.js"(exports, module) {
-      var THREE2 = require_three();
+      var THREE4 = require_three();
       var Vec3 = require_vec3().Vec3;
       var { loadTexture, loadJSON } = globalThis.isElectron ? require_utils_web() : require_utils_web();
       var { EventEmitter } = require_events();
@@ -29077,7 +29087,7 @@
           this.renderUpdateEmitter = new EventEmitter();
           this.blockStatesData = void 0;
           this.texturesDataUrl = void 0;
-          this.material = new THREE2.MeshLambertMaterial({ vertexColors: true, transparent: true, alphaTest: 0.1 });
+          this.material = new THREE4.MeshLambertMaterial({ vertexColors: true, transparent: true, alphaTest: 0.1 });
           this.workers = [];
           for (let i = 0; i < numWorkers; i++) {
             let src = "";
@@ -29094,13 +29104,13 @@
                 }
                 const chunkCoords = data.key.split(",");
                 if (!this.loadedChunks[chunkCoords[0] + "," + chunkCoords[2]]) return;
-                const geometry = new THREE2.BufferGeometry();
-                geometry.setAttribute("position", new THREE2.BufferAttribute(data.geometry.positions, 3));
-                geometry.setAttribute("normal", new THREE2.BufferAttribute(data.geometry.normals, 3));
-                geometry.setAttribute("color", new THREE2.BufferAttribute(data.geometry.colors, 3));
-                geometry.setAttribute("uv", new THREE2.BufferAttribute(data.geometry.uvs, 2));
+                const geometry = new THREE4.BufferGeometry();
+                geometry.setAttribute("position", new THREE4.BufferAttribute(data.geometry.positions, 3));
+                geometry.setAttribute("normal", new THREE4.BufferAttribute(data.geometry.normals, 3));
+                geometry.setAttribute("color", new THREE4.BufferAttribute(data.geometry.colors, 3));
+                geometry.setAttribute("uv", new THREE4.BufferAttribute(data.geometry.uvs, 2));
                 geometry.setIndex(data.geometry.indices);
-                mesh = new THREE2.Mesh(geometry, this.material);
+                mesh = new THREE4.Mesh(geometry, this.material);
                 mesh.position.set(data.geometry.sx, data.geometry.sy, data.geometry.sz);
                 this.sectionMeshs[data.key] = mesh;
                 this.scene.add(mesh);
@@ -29136,8 +29146,8 @@
         }
         updateTexturesData() {
           loadTexture(this.texturesDataUrl || `textures/${this.version}.png`, (texture) => {
-            texture.magFilter = THREE2.NearestFilter;
-            texture.minFilter = THREE2.NearestFilter;
+            texture.magFilter = THREE4.NearestFilter;
+            texture.minFilter = THREE4.NearestFilter;
             texture.flipY = false;
             this.material.map = texture;
           });
@@ -50951,7 +50961,7 @@
   // node_modules/prismarine-viewer/viewer/lib/entities.js
   var require_entities2 = __commonJS({
     "node_modules/prismarine-viewer/viewer/lib/entities.js"(exports, module) {
-      var THREE2 = require_three();
+      var THREE4 = require_three();
       var TWEEN2 = require_tween();
       var Entity2 = require_Entity();
       var { dispose3 } = require_dispose();
@@ -50969,10 +50979,10 @@
               ctx.textBaseline = "top";
               const txt = entity.username;
               ctx.fillText(txt, 100, 0);
-              const tex = new THREE2.Texture(canvas);
+              const tex = new THREE4.Texture(canvas);
               tex.needsUpdate = true;
-              const spriteMat = new THREE2.SpriteMaterial({ map: tex });
-              const sprite = new THREE2.Sprite(spriteMat);
+              const spriteMat = new THREE4.SpriteMaterial({ map: tex });
+              const sprite = new THREE4.Sprite(spriteMat);
               sprite.position.y += entity.height + 0.6;
               e.mesh.add(sprite);
             }
@@ -50981,10 +50991,10 @@
             console.log(err);
           }
         }
-        const geometry = new THREE2.BoxGeometry(entity.width, entity.height, entity.width);
+        const geometry = new THREE4.BoxGeometry(entity.width, entity.height, entity.width);
         geometry.translate(0, entity.height / 2, 0);
-        const material = new THREE2.MeshBasicMaterial({ color: 16711935 });
-        const cube = new THREE2.Mesh(geometry, material);
+        const material = new THREE4.MeshBasicMaterial({ color: 16711935 });
+        const cube = new THREE4.Mesh(geometry, material);
         return cube;
       }
       var Entities = class {
@@ -51033,9 +51043,9 @@
         "use strict";
         var root = this;
         var has_require = typeof __require !== "undefined";
-        var THREE2 = root.THREE || has_require && require_three();
-        if (!THREE2) throw new Error("MeshLine requires three.js");
-        class MeshLine extends THREE2.BufferGeometry {
+        var THREE4 = root.THREE || has_require && require_three();
+        if (!THREE4) throw new Error("MeshLine requires three.js");
+        class MeshLine extends THREE4.BufferGeometry {
           constructor() {
             super();
             this.isMeshLine = true;
@@ -51051,7 +51061,7 @@
             this._points = [];
             this._geom = null;
             this.widthCallback = null;
-            this.matrixWorld = new THREE2.Matrix4();
+            this.matrixWorld = new THREE4.Matrix4();
             Object.defineProperties(this, {
               // this is now a bufferGeometry
               // add getter to support previous api
@@ -51104,7 +51114,7 @@
           this.widthCallback = wcb;
           this.positions = [];
           this.counters = [];
-          if (points.length && points[0] instanceof THREE2.Vector3) {
+          if (points.length && points[0] instanceof THREE4.Vector3) {
             for (var j = 0; j < points.length; j++) {
               var p = points[j];
               var c = j / points.length;
@@ -51125,10 +51135,10 @@
           this.process();
         };
         function MeshLineRaycast(raycaster, intersects) {
-          var inverseMatrix = new THREE2.Matrix4();
-          var ray = new THREE2.Ray();
-          var sphere = new THREE2.Sphere();
-          var interRay = new THREE2.Vector3();
+          var inverseMatrix = new THREE4.Matrix4();
+          var ray = new THREE4.Ray();
+          var sphere = new THREE4.Sphere();
+          var interRay = new THREE4.Vector3();
           var geometry = this.geometry;
           if (!geometry.boundingSphere) geometry.computeBoundingSphere();
           sphere.copy(geometry.boundingSphere);
@@ -51138,10 +51148,10 @@
           }
           inverseMatrix.copy(this.matrixWorld).invert();
           ray.copy(raycaster.ray).applyMatrix4(inverseMatrix);
-          var vStart = new THREE2.Vector3();
-          var vEnd = new THREE2.Vector3();
-          var interSegment = new THREE2.Vector3();
-          var step = this instanceof THREE2.LineSegments ? 2 : 1;
+          var vStart = new THREE4.Vector3();
+          var vEnd = new THREE4.Vector3();
+          var interSegment = new THREE4.Vector3();
+          var step = this instanceof THREE4.LineSegments ? 2 : 1;
           var index = geometry.index;
           var attributes = geometry.attributes;
           if (index !== null) {
@@ -51234,14 +51244,14 @@
           this.next.push(v[0], v[1], v[2]);
           if (!this._attributes || this._attributes.position.count !== this.positions.length) {
             this._attributes = {
-              position: new THREE2.BufferAttribute(new Float32Array(this.positions), 3),
-              previous: new THREE2.BufferAttribute(new Float32Array(this.previous), 3),
-              next: new THREE2.BufferAttribute(new Float32Array(this.next), 3),
-              side: new THREE2.BufferAttribute(new Float32Array(this.side), 1),
-              width: new THREE2.BufferAttribute(new Float32Array(this.width), 1),
-              uv: new THREE2.BufferAttribute(new Float32Array(this.uvs), 2),
-              index: new THREE2.BufferAttribute(new Uint16Array(this.indices_array), 1),
-              counters: new THREE2.BufferAttribute(new Float32Array(this.counters), 1)
+              position: new THREE4.BufferAttribute(new Float32Array(this.positions), 3),
+              previous: new THREE4.BufferAttribute(new Float32Array(this.previous), 3),
+              next: new THREE4.BufferAttribute(new Float32Array(this.next), 3),
+              side: new THREE4.BufferAttribute(new Float32Array(this.side), 1),
+              width: new THREE4.BufferAttribute(new Float32Array(this.width), 1),
+              uv: new THREE4.BufferAttribute(new Float32Array(this.uvs), 2),
+              index: new THREE4.BufferAttribute(new Uint16Array(this.indices_array), 1),
+              counters: new THREE4.BufferAttribute(new Float32Array(this.counters), 1)
             };
           } else {
             this._attributes.position.copyArray(new Float32Array(this.positions));
@@ -51308,10 +51318,10 @@
           this._attributes.previous.needsUpdate = true;
           this._attributes.next.needsUpdate = true;
         };
-        THREE2.ShaderChunk["meshline_vert"] = [
+        THREE4.ShaderChunk["meshline_vert"] = [
           "",
-          THREE2.ShaderChunk.logdepthbuf_pars_vertex,
-          THREE2.ShaderChunk.fog_pars_vertex,
+          THREE4.ShaderChunk.logdepthbuf_pars_vertex,
+          THREE4.ShaderChunk.fog_pars_vertex,
           "",
           "attribute vec3 previous;",
           "attribute vec3 next;",
@@ -51383,15 +51393,15 @@
           "",
           "    gl_Position = finalPosition;",
           "",
-          THREE2.ShaderChunk.logdepthbuf_vertex,
-          THREE2.ShaderChunk.fog_vertex && "    vec4 mvPosition = modelViewMatrix * vec4( position, 1.0 );",
-          THREE2.ShaderChunk.fog_vertex,
+          THREE4.ShaderChunk.logdepthbuf_vertex,
+          THREE4.ShaderChunk.fog_vertex && "    vec4 mvPosition = modelViewMatrix * vec4( position, 1.0 );",
+          THREE4.ShaderChunk.fog_vertex,
           "}"
         ].join("\n");
-        THREE2.ShaderChunk["meshline_frag"] = [
+        THREE4.ShaderChunk["meshline_frag"] = [
           "",
-          THREE2.ShaderChunk.fog_pars_fragment,
-          THREE2.ShaderChunk.logdepthbuf_pars_fragment,
+          THREE4.ShaderChunk.fog_pars_fragment,
+          THREE4.ShaderChunk.logdepthbuf_pars_fragment,
           "",
           "uniform sampler2D map;",
           "uniform sampler2D alphaMap;",
@@ -51411,7 +51421,7 @@
           "",
           "void main() {",
           "",
-          THREE2.ShaderChunk.logdepthbuf_fragment,
+          THREE4.ShaderChunk.logdepthbuf_fragment,
           "",
           "    vec4 c = vColor;",
           "    if( useMap == 1. ) c *= texture2D( map, vUV * repeat );",
@@ -51423,21 +51433,21 @@
           "    gl_FragColor = c;",
           "    gl_FragColor.a *= step(vCounters, visibility);",
           "",
-          THREE2.ShaderChunk.fog_fragment,
+          THREE4.ShaderChunk.fog_fragment,
           "}"
         ].join("\n");
-        class MeshLineMaterial extends THREE2.ShaderMaterial {
+        class MeshLineMaterial extends THREE4.ShaderMaterial {
           constructor(parameters) {
             super({
-              uniforms: Object.assign({}, THREE2.UniformsLib.fog, {
+              uniforms: Object.assign({}, THREE4.UniformsLib.fog, {
                 lineWidth: { value: 1 },
                 map: { value: null },
                 useMap: { value: 0 },
                 alphaMap: { value: null },
                 useAlphaMap: { value: 0 },
-                color: { value: new THREE2.Color(16777215) },
+                color: { value: new THREE4.Color(16777215) },
                 opacity: { value: 1 },
-                resolution: { value: new THREE2.Vector2(1, 1) },
+                resolution: { value: new THREE4.Vector2(1, 1) },
                 sizeAttenuation: { value: 1 },
                 dashArray: { value: 0 },
                 dashOffset: { value: 0 },
@@ -51445,10 +51455,10 @@
                 useDash: { value: 0 },
                 visibility: { value: 1 },
                 alphaTest: { value: 0 },
-                repeat: { value: new THREE2.Vector2(1, 1) }
+                repeat: { value: new THREE4.Vector2(1, 1) }
               }),
-              vertexShader: THREE2.ShaderChunk.meshline_vert,
-              fragmentShader: THREE2.ShaderChunk.meshline_frag
+              vertexShader: THREE4.ShaderChunk.meshline_vert,
+              fragmentShader: THREE4.ShaderChunk.meshline_frag
             });
             this.isMeshLineMaterial = true;
             this.type = "MeshLineMaterial";
@@ -51603,7 +51613,7 @@
           }
         }
         MeshLineMaterial.prototype.copy = function(source) {
-          THREE2.ShaderMaterial.prototype.copy.call(this, source);
+          THREE4.ShaderMaterial.prototype.copy.call(this, source);
           this.lineWidth = source.lineWidth;
           this.map = source.map;
           this.useMap = source.useMap;
@@ -51645,13 +51655,13 @@
   // node_modules/prismarine-viewer/viewer/lib/primitives.js
   var require_primitives = __commonJS({
     "node_modules/prismarine-viewer/viewer/lib/primitives.js"(exports, module) {
-      var THREE2 = require_three();
+      var THREE4 = require_three();
       var { MeshLine, MeshLineMaterial } = require_THREE_MeshLine();
       var { dispose3 } = require_dispose();
       function getMesh(primitive, camera) {
         if (primitive.type === "line") {
           const color = primitive.color ? primitive.color : 16711680;
-          const resolution = new THREE2.Vector2(window.innerWidth / camera.zoom, window.innerHeight / camera.zoom);
+          const resolution = new THREE4.Vector2(window.innerWidth / camera.zoom, window.innerHeight / camera.zoom);
           const material = new MeshLineMaterial({ color, resolution, sizeAttenuation: false, lineWidth: 8 });
           const points = [];
           for (const p of primitive.points) {
@@ -51659,16 +51669,16 @@
           }
           const line = new MeshLine();
           line.setPoints(points);
-          return new THREE2.Mesh(line, material);
+          return new THREE4.Mesh(line, material);
         } else if (primitive.type === "boxgrid") {
           const color = primitive.color ? primitive.color : "aqua";
           const sx = primitive.end.x - primitive.start.x;
           const sy = primitive.end.y - primitive.start.y;
           const sz = primitive.end.z - primitive.start.z;
-          const boxGeometry = new THREE2.BoxBufferGeometry(sx, sy, sz, sx, sy, sz);
+          const boxGeometry = new THREE4.BoxBufferGeometry(sx, sy, sz, sx, sy, sz);
           boxGeometry.attributes.positionStart = boxGeometry.attributes.position.clone();
           const gridGeometry = GridBoxGeometry(boxGeometry, false);
-          const grid = new THREE2.LineSegments(gridGeometry, new THREE2.LineBasicMaterial({ color }));
+          const grid = new THREE4.LineSegments(gridGeometry, new THREE4.LineBasicMaterial({ color }));
           grid.position.x = primitive.start.x + sx / 2;
           grid.position.y = primitive.start.y + sy / 2;
           grid.position.z = primitive.start.z + sz / 2;
@@ -51680,10 +51690,10 @@
           for (const p of primitive.points) {
             points.push(p.x, p.y, p.z);
           }
-          const geometry = new THREE2.BufferGeometry();
-          geometry.setAttribute("position", new THREE2.Float32BufferAttribute(points, 3));
-          const material = new THREE2.PointsMaterial({ color, size, sizeAttenuation: false });
-          return new THREE2.Points(geometry, material);
+          const geometry = new THREE4.BufferGeometry();
+          geometry.setAttribute("position", new THREE4.Float32BufferAttribute(points, 3));
+          const material = new THREE4.PointsMaterial({ color, size, sizeAttenuation: false });
+          return new THREE4.Points(geometry, material);
         }
         return null;
       }
@@ -51713,12 +51723,12 @@
         }
       };
       function GridBoxGeometry(geometry, independent) {
-        if (!(geometry instanceof THREE2.BoxBufferGeometry)) {
+        if (!(geometry instanceof THREE4.BoxBufferGeometry)) {
           console.log("GridBoxGeometry: the parameter 'geometry' has to be of the type THREE.BoxBufferGeometry");
           return geometry;
         }
         independent = independent !== void 0 ? independent : false;
-        const newGeometry = new THREE2.BoxBufferGeometry();
+        const newGeometry = new THREE4.BoxBufferGeometry();
         const position = geometry.attributes.position;
         newGeometry.attributes.position = independent === false ? position : position.clone();
         const segmentsX = geometry.parameters.widthSegments || 1;
@@ -51809,7 +51819,7 @@
   // node_modules/prismarine-viewer/viewer/lib/viewer.js
   var require_viewer = __commonJS({
     "node_modules/prismarine-viewer/viewer/lib/viewer.js"(exports, module) {
-      var THREE2 = require_three();
+      var THREE4 = require_three();
       var TWEEN2 = require_tween();
       var { WorldRenderer } = require_worldrenderer();
       var { Entities } = require_entities2();
@@ -51818,16 +51828,16 @@
       var { Vec3 } = require_vec3();
       var Viewer2 = class {
         constructor(renderer2) {
-          this.scene = new THREE2.Scene();
-          this.scene.background = new THREE2.Color("lightblue");
-          this.ambientLight = new THREE2.AmbientLight(13421772);
+          this.scene = new THREE4.Scene();
+          this.scene.background = new THREE4.Color("lightblue");
+          this.ambientLight = new THREE4.AmbientLight(13421772);
           this.scene.add(this.ambientLight);
-          this.directionalLight = new THREE2.DirectionalLight(16777215, 0.5);
+          this.directionalLight = new THREE4.DirectionalLight(16777215, 0.5);
           this.directionalLight.position.set(1, 1, 0.5).normalize();
           this.directionalLight.castShadow = true;
           this.scene.add(this.directionalLight);
-          const size = renderer2.getSize(new THREE2.Vector2());
-          this.camera = new THREE2.PerspectiveCamera(75, size.x / size.y, 0.1, 1e3);
+          const size = renderer2.getSize(new THREE4.Vector2());
+          this.camera = new THREE4.PerspectiveCamera(75, size.x / size.y, 0.1, 1e3);
           this.world = new WorldRenderer(this.scene);
           this.entities = new Entities(this.scene);
           this.primitives = new Primitives(this.scene, this.camera);
@@ -51895,8 +51905,8 @@
             this.setBlockStateId(new Vec3(pos.x, pos.y, pos.z), stateId);
           });
           this.domElement.addEventListener("pointerdown", (evt) => {
-            const raycaster = new THREE2.Raycaster();
-            const mouse = new THREE2.Vector2();
+            const raycaster = new THREE4.Raycaster();
+            const mouse = new THREE4.Vector2();
             mouse.x = evt.clientX / this.domElement.clientWidth * 2 - 1;
             mouse.y = -(evt.clientY / this.domElement.clientHeight) * 2 + 1;
             raycaster.setFromCamera(mouse, this.camera);
@@ -57266,7 +57276,7 @@
     return (slabBytes[stateId >> 3] & 1 << (stateId & 7)) !== 0;
   }
   function packKey(bx, by, bz) {
-    return (bx + 1048576) * 4294967296 + (by + 2048) * 2097152 + (bz + 1048576);
+    return (bx + 524288) * 4294967296 + (by + 2048) * 1048576 + (bz + 524288);
   }
   function getFromBitArray(bitArray, index) {
     const valuesPerLong = bitArray.valuesPerLong;
@@ -57328,18 +57338,30 @@
               const s = typeof sRaw === "string" ? JSON.parse(sRaw) : sRaw;
               if (!s.data) continue;
               const d = typeof s.data === "string" ? JSON.parse(s.data) : s.data;
+              if (d && typeof d.data === "string") {
+                d.data = JSON.parse(d.data);
+              }
               sections[i] = {
                 solidBlockCount: s.solidBlockCount,
                 container: d
               };
             }
-            this.chunks.set(`${x},${z}`, { minY, worldHeight, sections });
+            const chunkX = Math.floor(x / 16) * 16;
+            const chunkZ = Math.floor(z / 16) * 16;
+            this.chunks.set(`${chunkX},${chunkZ}`, { minY, worldHeight, sections });
           } catch (e) {
             console.warn("[collision] error parsing chunk", x, z, e);
           }
         }
         removeChunk(x, z) {
-          this.chunks.delete(`${x},${z}`);
+          const chunkX = Math.floor(x / 16) * 16;
+          const chunkZ = Math.floor(z / 16) * 16;
+          this.chunks.delete(`${chunkX},${chunkZ}`);
+        }
+        hasChunk(x, z) {
+          const chunkX = Math.floor(x / 16) * 16;
+          const chunkZ = Math.floor(z / 16) * 16;
+          return this.chunks.has(`${chunkX},${chunkZ}`);
         }
         getBlockStateId(bx, by, bz) {
           const chunkX = Math.floor(bx / 16) * 16;
@@ -57350,7 +57372,7 @@
           if (secIndex < 0 || secIndex >= chunk.sections.length) return 0;
           const sec = chunk.sections[secIndex];
           if (!sec || sec.solidBlockCount === 0) return 0;
-          return getBlockStateFromSection(sec.container, bx & 15, by & 15, bz & 15);
+          return getBlockStateFromSection(sec.container, bx & 15, by - chunk.minY & 15, bz & 15);
         }
       };
       WorldCollision = class {
@@ -57362,7 +57384,17 @@
           this.haveWorld = false;
         }
         loadSolids(buf) {
-          const arr = new Int16Array(buf.buffer ?? buf);
+          if (!buf) return;
+          let arr;
+          if (buf instanceof Int16Array) {
+            arr = buf;
+          } else if (buf.buffer instanceof ArrayBuffer || typeof SharedArrayBuffer !== "undefined" && buf.buffer instanceof SharedArrayBuffer) {
+            arr = new Int16Array(buf.buffer, buf.byteOffset || 0, Math.floor((buf.byteLength || buf.length || 0) / 2));
+          } else if (buf instanceof ArrayBuffer) {
+            arr = new Int16Array(buf);
+          } else {
+            arr = new Int16Array(buf);
+          }
           for (let i = 0; i < arr.length; i += 3) {
             this.solids.add(packKey(arr[i], arr[i + 1], arr[i + 2]));
           }
@@ -57374,6 +57406,9 @@
         }
         removeChunk(x, z) {
           this.chunkWorld.removeChunk(x, z);
+        }
+        hasChunk(x, z) {
+          return this.chunkWorld.hasChunk(x, z);
         }
         setBlockUpdate(pos, stateId) {
           const k = packKey(Math.floor(pos.x), Math.floor(pos.y), Math.floor(pos.z));
@@ -57427,10 +57462,11 @@
           const bx0 = Math.floor(px0), bx1 = Math.floor(px1 - 1e-5);
           const bz0 = Math.floor(pz0), bz1 = Math.floor(pz1 - 1e-5);
           const startBY = Math.floor(y + 0.05);
+          const maxDropBlocks = Math.ceil(maxDrop);
           let best = -Infinity;
           for (let bx = bx0; bx <= bx1; bx++) {
             for (let bz = bz0; bz <= bz1; bz++) {
-              for (let by = startBY; by >= startBY - maxDrop; by--) {
+              for (let by = startBY; by >= startBY - maxDropBlocks; by--) {
                 const b = this.getBlockBounds(bx, by, bz);
                 if (!b) continue;
                 if (b[4] <= y + 0.05) {
@@ -57452,13 +57488,268 @@
             for (let bz = bz0; bz <= bz1; bz++) {
               for (let by = Math.floor(headY - 1e-5); by <= Math.floor(headY + 0.2); by++) {
                 const b = this.getBlockBounds(bx, by, bz);
-                if (b && headY > b[1] + 1e-5 && headY < b[4] + ph) {
+                if (b && headY > b[1] + 1e-5 && headY < b[4] + 1e-5) {
                   return true;
                 }
               }
             }
           }
           return false;
+        }
+        ceilingContact(x, y0, y1, z, pw = 0.3, ph = 1.8) {
+          const px0 = x - pw, px1 = x + pw;
+          const pz0 = z - pw, pz1 = z + pw;
+          const bx0 = Math.floor(px0), bx1 = Math.floor(px1 - 1e-5);
+          const bz0 = Math.floor(pz0), bz1 = Math.floor(pz1 - 1e-5);
+          const head0 = y0 + ph;
+          const head1 = y1 + ph;
+          const byMin = Math.floor(head0 - 1e-5);
+          const byMax = Math.floor(head1 + 1e-5);
+          let lowestCeil = Infinity;
+          for (let bx = bx0; bx <= bx1; bx++) {
+            for (let bz = bz0; bz <= bz1; bz++) {
+              for (let by = byMin; by <= byMax; by++) {
+                const b = this.getBlockBounds(bx, by, bz);
+                if (!b) continue;
+                if (head1 > b[1] + 1e-5 && head0 < b[4] - 1e-5) {
+                  if (b[1] < lowestCeil) lowestCeil = b[1];
+                }
+              }
+            }
+          }
+          return lowestCeil === Infinity ? null : lowestCeil;
+        }
+      };
+    }
+  });
+
+  // frontend/espTracer.js
+  var espTracer_exports = {};
+  __export(espTracer_exports, {
+    EspTracer: () => EspTracer
+  });
+  var THREE2, EspTracer;
+  var init_espTracer = __esm({
+    "frontend/espTracer.js"() {
+      THREE2 = __toESM(require_three(), 1);
+      EspTracer = class {
+        constructor(viewer2, player2, getTargetFn) {
+          this.viewer = viewer2;
+          this.player = player2;
+          this.getTargetFn = getTargetFn;
+          this.linePositions = new Float32Array(6);
+          this.lineGeometry = new THREE2.BufferGeometry();
+          this.linePosAttr = new THREE2.BufferAttribute(this.linePositions, 3);
+          if (THREE2.DynamicDrawUsage) {
+            this.linePosAttr.setUsage(THREE2.DynamicDrawUsage);
+          }
+          this.lineGeometry.setAttribute("position", this.linePosAttr);
+          this.lineMaterial = new THREE2.LineBasicMaterial({
+            color: 65535,
+            depthTest: false,
+            depthWrite: false,
+            transparent: true,
+            opacity: 0.9,
+            linewidth: 2
+          });
+          this.line = new THREE2.Line(this.lineGeometry, this.lineMaterial);
+          this.line.renderOrder = 99999;
+          this.line.frustumCulled = false;
+          this.line.visible = false;
+          this.beamGeometry = new THREE2.CylinderGeometry(0.035, 0.035, 1, 8);
+          this.beamMaterial = new THREE2.MeshBasicMaterial({
+            color: 65535,
+            depthTest: false,
+            depthWrite: false,
+            transparent: true,
+            opacity: 0.75
+          });
+          this.beam = new THREE2.Mesh(this.beamGeometry, this.beamMaterial);
+          this.beam.renderOrder = 99999;
+          this.beam.frustumCulled = false;
+          this.beam.visible = false;
+          this.beaconGeometry = new THREE2.SphereGeometry(0.2, 8, 8);
+          this.beaconMaterial = new THREE2.MeshBasicMaterial({
+            color: 65535,
+            depthTest: false,
+            depthWrite: false,
+            transparent: true,
+            opacity: 0.85
+          });
+          this.beacon = new THREE2.Mesh(this.beaconGeometry, this.beaconMaterial);
+          this.beacon.renderOrder = 99999;
+          this.beacon.frustumCulled = false;
+          this.beacon.visible = false;
+          if (viewer2 && viewer2.scene) {
+            viewer2.scene.add(this.line);
+            viewer2.scene.add(this.beam);
+            viewer2.scene.add(this.beacon);
+          }
+          this._srcVec = new THREE2.Vector3();
+          this._dstVec = new THREE2.Vector3();
+          this._midVec = new THREE2.Vector3();
+          this._dirVec = new THREE2.Vector3();
+          this._yAxis = new THREE2.Vector3(0, 1, 0);
+          this._quat = new THREE2.Quaternion();
+        }
+        update() {
+          const targetPos = this.getTargetFn ? this.getTargetFn() : null;
+          if (!targetPos || !Number.isFinite(targetPos.x) || !Number.isFinite(targetPos.y) || !Number.isFinite(targetPos.z)) {
+            this.line.visible = false;
+            this.beam.visible = false;
+            this.beacon.visible = false;
+            return;
+          }
+          const srcX = this.player.x;
+          const srcY = this.player.y + 0.9;
+          const srcZ = this.player.z;
+          const dstX = targetPos.x;
+          const dstY = targetPos.y + 0.9;
+          const dstZ = targetPos.z;
+          this.linePositions[0] = srcX;
+          this.linePositions[1] = srcY;
+          this.linePositions[2] = srcZ;
+          this.linePositions[3] = dstX;
+          this.linePositions[4] = dstY;
+          this.linePositions[5] = dstZ;
+          this.linePosAttr.needsUpdate = true;
+          this._srcVec.set(srcX, srcY, srcZ);
+          this._dstVec.set(dstX, dstY, dstZ);
+          const dist = this._srcVec.distanceTo(this._dstVec);
+          if (dist > 1e-3) {
+            this._midVec.addVectors(this._srcVec, this._dstVec).multiplyScalar(0.5);
+            this._dirVec.subVectors(this._dstVec, this._srcVec).normalize();
+            this._quat.setFromUnitVectors(this._yAxis, this._dirVec);
+            this.beam.position.copy(this._midVec);
+            this.beam.quaternion.copy(this._quat);
+            this.beam.scale.set(1, dist, 1);
+            this.beam.visible = true;
+          } else {
+            this.beam.visible = false;
+          }
+          this.beacon.position.set(dstX, targetPos.y + 1.8, dstZ);
+          this.line.visible = true;
+          this.beacon.visible = true;
+        }
+        dispose() {
+          if (this.viewer && this.viewer.scene) {
+            this.viewer.scene.remove(this.line);
+            this.viewer.scene.remove(this.beam);
+            this.viewer.scene.remove(this.beacon);
+          }
+          this.lineGeometry.dispose();
+          this.lineMaterial.dispose();
+          this.beamGeometry.dispose();
+          this.beamMaterial.dispose();
+          this.beaconGeometry.dispose();
+          this.beaconMaterial.dispose();
+        }
+      };
+    }
+  });
+
+  // frontend/viewDistance.js
+  var viewDistance_exports = {};
+  __export(viewDistance_exports, {
+    ViewDistanceManager: () => ViewDistanceManager
+  });
+  var THREE3, ViewDistanceManager;
+  var init_viewDistance = __esm({
+    "frontend/viewDistance.js"() {
+      THREE3 = __toESM(require_three(), 1);
+      ViewDistanceManager = class {
+        constructor(viewer2, socket2) {
+          this.viewer = viewer2;
+          this.socket = socket2;
+          this.currentMode = "dynamic";
+          this.btnDynamic = typeof document !== "undefined" ? document.getElementById("btn-view-dynamic") : null;
+          this.btnMax = typeof document !== "undefined" ? document.getElementById("btn-view-max") : null;
+          this.badge = typeof document !== "undefined" ? document.getElementById("view-mode-badge") : null;
+          this.initEventListeners();
+          this.setMode("dynamic", false);
+        }
+        initEventListeners() {
+          if (this.btnDynamic) {
+            this.btnDynamic.addEventListener("click", () => this.setMode("dynamic"));
+          }
+          if (this.btnMax) {
+            this.btnMax.addEventListener("click", () => this.setMode("max"));
+          }
+          if (typeof window !== "undefined") {
+            window.addEventListener("keydown", (e) => {
+              if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.target.tagName === "TEXTAREA")) {
+                return;
+              }
+              if (e.code === "KeyV") {
+                const nextMode = this.currentMode === "max" ? "dynamic" : "max";
+                this.setMode(nextMode);
+              }
+            });
+          }
+        }
+        setMode(mode, emitSocket = true) {
+          const isMax = mode === "max" || mode === 16;
+          this.currentMode = isMax ? "max" : "dynamic";
+          if (this.viewer) {
+            if (this.viewer.scene) {
+              if (isMax) {
+                this.viewer.scene.fog = null;
+              } else {
+                const bg = this.viewer.scene.background || 0;
+                this.viewer.scene.fog = new THREE3.Fog(bg, 35, 64);
+              }
+            }
+            if (this.viewer.camera) {
+              this.viewer.camera.far = isMax ? 1e3 : 150;
+              this.viewer.camera.updateProjectionMatrix();
+            }
+          }
+          if (emitSocket && this.socket) {
+            const distance = isMax ? 16 : 4;
+            this.socket.emit("setViewDistance", distance);
+          }
+          this.updateUI(this.currentMode);
+        }
+        updateUI(mode) {
+          const isMax = mode === "max";
+          if (this.btnDynamic) {
+            if (!isMax) {
+              this.btnDynamic.classList.add("active");
+              this.btnDynamic.style.background = "#0077aa";
+              this.btnDynamic.style.borderColor = "#00aaff";
+              this.btnDynamic.style.color = "#fff";
+            } else {
+              this.btnDynamic.classList.remove("active");
+              this.btnDynamic.style.background = "#222";
+              this.btnDynamic.style.borderColor = "#444";
+              this.btnDynamic.style.color = "#888";
+            }
+          }
+          if (this.btnMax) {
+            if (isMax) {
+              this.btnMax.classList.add("active");
+              this.btnMax.style.background = "#00aa77";
+              this.btnMax.style.borderColor = "#00ff99";
+              this.btnMax.style.color = "#fff";
+            } else {
+              this.btnMax.classList.remove("active");
+              this.btnMax.style.background = "#222";
+              this.btnMax.style.borderColor = "#444";
+              this.btnMax.style.color = "#888";
+            }
+          }
+          if (this.badge) {
+            if (isMax) {
+              this.badge.textContent = "Max (16)";
+              this.badge.style.background = "#00aa77";
+            } else {
+              this.badge.textContent = "Dynamic (4)";
+              this.badge.style.background = "#0077aa";
+            }
+          }
+        }
+        getMode() {
+          return this.currentMode;
         }
       };
     }
@@ -57590,33 +57881,43 @@
   var lastMoveSent = 0;
   function tryMoveAxis(axis, delta) {
     if (delta === 0) return;
-    const targetX = axis === "x" ? player.x + delta : player.x;
-    const targetZ = axis === "z" ? player.z + delta : player.z;
-    if (!collisionWorld.collidesAt(targetX, player.y, targetZ, PW, PH)) {
-      if (axis === "x") player.x = targetX;
-      if (axis === "z") player.z = targetZ;
-    } else if (player.onGround) {
-      for (let step = 0.05; step <= MAX_STEP + 1e-4; step += 0.05) {
-        const stepY = player.y + step;
-        if (collisionWorld.collidesAt(player.x, stepY, player.z, PW, PH)) break;
-        if (!collisionWorld.collidesAt(targetX, stepY, targetZ, PW, PH)) {
-          const g = collisionWorld.groundBelow(targetX, stepY + 0.05, targetZ, 4, PW);
-          if (g !== null && g > player.y && g <= player.y + MAX_STEP + 1e-4) {
-            if (!collisionWorld.collidesAt(targetX, g, targetZ, PW, PH)) {
-              if (axis === "x") player.x = targetX;
-              if (axis === "z") player.z = targetZ;
-              player.y = g;
-              break;
+    const maxSubStep = 0.2;
+    const steps = Math.ceil(Math.abs(delta) / maxSubStep);
+    const stepDelta = delta / steps;
+    for (let s = 0; s < steps; s++) {
+      const targetX = axis === "x" ? player.x + stepDelta : player.x;
+      const targetZ = axis === "z" ? player.z + stepDelta : player.z;
+      if (!collisionWorld.collidesAt(targetX, player.y, targetZ, PW, PH)) {
+        if (axis === "x") player.x = targetX;
+        if (axis === "z") player.z = targetZ;
+      } else if (player.onGround) {
+        let stepped = false;
+        for (let step = 0.05; step <= MAX_STEP + 1e-4; step += 0.05) {
+          const stepY = player.y + step;
+          if (collisionWorld.collidesAt(player.x, stepY, player.z, PW, PH)) break;
+          if (!collisionWorld.collidesAt(targetX, stepY, targetZ, PW, PH)) {
+            const g = collisionWorld.groundBelow(targetX, stepY + 0.05, targetZ, 4, PW);
+            if (g !== null && g > player.y && g <= player.y + MAX_STEP + 1e-4) {
+              if (!collisionWorld.collidesAt(targetX, g, targetZ, PW, PH)) {
+                if (axis === "x") player.x = targetX;
+                if (axis === "z") player.z = targetZ;
+                player.y = g;
+                stepped = true;
+                break;
+              }
             }
           }
         }
+        if (!stepped) break;
+      } else {
+        break;
       }
-    }
-    if (player.onGround && player.vy <= 0) {
-      const g = collisionWorld.groundBelow(player.x, player.y + 0.05, player.z, 2, PW);
-      if (g !== null && g < player.y && g >= player.y - MAX_STEP) {
-        if (!collisionWorld.collidesAt(player.x, g, player.z, PW, PH)) {
-          player.y = g;
+      if (player.onGround && player.vy <= 0) {
+        const g = collisionWorld.groundBelow(player.x, player.y + 0.05, player.z, 2, PW);
+        if (g !== null && g < player.y && g >= player.y - MAX_STEP) {
+          if (!collisionWorld.collidesAt(player.x, g, player.z, PW, PH)) {
+            player.y = g;
+          }
         }
       }
     }
@@ -57640,12 +57941,9 @@
       tryMoveAxis("x", mx);
       tryMoveAxis("z", mz);
     }
-    if (ascend) {
-      player.y += FLY_SPEED * dt;
-      player.vy = 0;
-      player.onGround = false;
-    } else if (descend) {
-      player.y -= FLY_SPEED * dt;
+    if (ascend || descend) {
+      const vDir = (ascend ? 1 : 0) - (descend ? 1 : 0);
+      player.y += vDir * FLY_SPEED * dt;
       player.vy = 0;
       player.onGround = false;
     } else {
@@ -57658,12 +57956,13 @@
       }
       const ny = player.y + player.vy * dt;
       if (player.vy <= 0) {
-        const ground = collisionWorld.groundBelow(player.x, player.y + 0.05, player.z, 64, PW);
+        const fallDist = Math.max(2, player.y - ny + 0.5);
+        const ground = collisionWorld.groundBelow(player.x, player.y + 0.05, player.z, fallDist, PW);
         if (ground !== null && player.y >= ground - 0.05 && ny <= ground) {
           player.y = ground;
           player.vy = 0;
           player.onGround = true;
-        } else if (floorY !== null && player.y >= floorY - 0.05 && ny <= floorY) {
+        } else if (!collisionWorld.hasChunk(player.x, player.z) && floorY !== null && player.y >= floorY - 0.05 && ny <= floorY) {
           player.y = floorY;
           player.vy = 0;
           player.onGround = true;
@@ -57672,10 +57971,15 @@
           player.onGround = false;
         }
       } else {
-        if (collisionWorld.ceilingAbove(player.x, ny, player.z, PH, PW) || collisionWorld.collidesAt(player.x, ny, player.z, PW, PH)) {
+        const ceil = collisionWorld.ceilingContact(player.x, player.y, ny, player.z, PW, PH);
+        if (ceil !== null || collisionWorld.collidesAt(player.x, ny, player.z, PW, PH)) {
           player.vy = 0;
-          const ceilBY = Math.floor(ny + PH - 1e-5);
-          player.y = Math.min(ny, ceilBY - PH);
+          if (ceil !== null) {
+            player.y = Math.min(ny, ceil - PH);
+          } else {
+            const ceilBY = Math.floor(ny + PH - 1e-5);
+            player.y = Math.min(ny, ceilBY - PH);
+          }
         } else {
           player.y = ny;
         }
@@ -57740,6 +58044,37 @@
       });
     }
   }
+  var { EspTracer: EspTracer2 } = (init_espTracer(), __toCommonJS(espTracer_exports));
+  var { ViewDistanceManager: ViewDistanceManager2 } = (init_viewDistance(), __toCommonJS(viewDistance_exports));
+  var usernameToId = {};
+  socket.on("entity", (e) => {
+    if (e.username) usernameToId[e.username] = e.id;
+  });
+  var anchorUsername = null;
+  var anchorMesh = null;
+  socket.on("anchorUsername", (name) => {
+    anchorUsername = name;
+  });
+  function getAgent1Target() {
+    if (anchorUsername === "Agent_1" && anchorMesh && anchorMesh.position) {
+      return anchorMesh.position;
+    }
+    if (usernameToId["Agent_1"] !== void 0 && viewer.entities && viewer.entities.entities) {
+      const ent = viewer.entities.entities[usernameToId["Agent_1"]];
+      if (ent && ent.position) return ent.position;
+    }
+    if (viewer.entities && viewer.entities.entities) {
+      for (const id in viewer.entities.entities) {
+        const ent = viewer.entities.entities[id];
+        if (ent && (ent.username === "Agent_1" || ent.name === "Agent_1") && ent.position) {
+          return ent.position;
+        }
+      }
+    }
+    return null;
+  }
+  var espTracer = new EspTracer2(viewer, player, getAgent1Target);
+  var viewDistanceManager = new ViewDistanceManager2(viewer, socket);
   var prev = performance.now();
   function tick() {
     const now = performance.now();
@@ -57748,6 +58083,7 @@
     updatePlayer(dt);
     viewer.update();
     animateEntityLimbs(dt);
+    espTracer.update();
     renderer.render(viewer.scene, viewer.camera);
   }
   function frame() {
@@ -57760,17 +58096,9 @@
   }, 33);
   window.__player = player;
   window.__collision = collisionWorld;
+  window.__espTracer = espTracer;
+  window.__viewDistance = viewDistanceManager;
   window.__stepDt = (dt) => updatePlayer(dt);
-  var usernameToId = {};
-  socket.on("entity", (e) => {
-    if (e.username) usernameToId[e.username] = e.id;
-  });
-  var bubbles = {};
-  var anchorUsername = null;
-  var anchorMesh = null;
-  socket.on("anchorUsername", (name) => {
-    anchorUsername = name;
-  });
   function makeBubbleTexture(text) {
     const canvas = document.createElement("canvas");
     canvas.width = 512;

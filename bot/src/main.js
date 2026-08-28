@@ -102,21 +102,29 @@ let playerPos = { x: playerSpawn.x, y: playerSpawn.y, z: playerSpawn.z };
 let havePlayerPos = false;
 let relocatedInitialClump = false;
 
+const SAFE_X_MIN = -52;
+const SAFE_X_MAX = 52;
+const SAFE_Z_MIN = -52;
+const SAFE_Z_MAX = 52;
+
 async function placeAgent(username, index) {
   const rcon = await getRcon();
   if (!rcon) return;
 
+  const minFloor = floorY();
   let x, y, z, where;
   if (havePlayerPos) {
     const angle = Math.random() * Math.PI * 2;
     const dist = 1.5 + Math.random() * 2.5; // 1.5–4.0 blocks from player
-    x = Number((playerPos.x + Math.cos(angle) * dist).toFixed(1));
-    y = Number(playerPos.y.toFixed(1));
-    z = Number((playerPos.z + Math.sin(angle) * dist).toFixed(1));
+    x = Number(Math.max(SAFE_X_MIN, Math.min(SAFE_X_MAX, playerPos.x + Math.cos(angle) * dist)).toFixed(1));
+    y = Number(Math.max(minFloor, playerPos.y).toFixed(1));
+    z = Number(Math.max(SAFE_Z_MIN, Math.min(SAFE_Z_MAX, playerPos.z + Math.sin(angle) * dist)).toFixed(1));
     where = "near player";
   } else {
-    const p = surfaceSpawns[index % surfaceSpawns.length];
-    x = p.x; y = p.y; z = p.z;
+    const p = surfaceSpawns[index % surfaceSpawns.length] || { x: -52, y: minFloor, z: 36 };
+    x = p.x;
+    y = Math.max(minFloor, p.y);
+    z = p.z;
     where = "surface";
   }
   await rcon.send(`tp ${username} ${x} ${y} ${z}`);
@@ -126,13 +134,15 @@ async function placeAgent(username, index) {
 async function teleportAllToPlayer() {
   const rcon = await getRcon();
   if (!rcon) return;
-  console.log(`[spawn] Player joined at (${playerPos.x.toFixed(1)}, ${playerPos.y.toFixed(1)}, ${playerPos.z.toFixed(1)}) — relocating all agents near player...`);
+  const minFloor = floorY();
+  const safeY = Number(Math.max(minFloor, playerPos.y).toFixed(1));
+  console.log(`[spawn] Player joined at (${playerPos.x.toFixed(1)}, ${safeY}, ${playerPos.z.toFixed(1)}) — relocating all agents near player...`);
   for (const name of Object.keys(bots)) {
     const angle = Math.random() * Math.PI * 2;
     const dist = 1.5 + Math.random() * 2.5; // 1.5–4.0 blocks from player
-    const x = Number((playerPos.x + Math.cos(angle) * dist).toFixed(1));
-    const y = playerPos.y;
-    const z = Number((playerPos.z + Math.sin(angle) * dist).toFixed(1));
+    const x = Number(Math.max(SAFE_X_MIN, Math.min(SAFE_X_MAX, playerPos.x + Math.cos(angle) * dist)).toFixed(1));
+    const y = safeY;
+    const z = Number(Math.max(SAFE_Z_MIN, Math.min(SAFE_Z_MAX, playerPos.z + Math.sin(angle) * dist)).toFixed(1));
     await rcon.send(`tp ${name} ${x} ${y} ${z}`).catch(() => {});
   }
 }
@@ -150,8 +160,18 @@ function spawnOne(profile, index, attempt = 0) {
     host: HOST,
     port: PORT,
     brain,
+    floorY: floorY(),
     placeOnSpawn: (username) => {
       placeAgent(username, index).catch((e) => console.error(`[rcon] tp ${username} failed:`, e.message));
+    },
+    rescueAgent: async (username) => {
+      const rcon = await getRcon();
+      if (!rcon) return;
+      const minFloor = floorY();
+      const p = surfaceSpawns[index % surfaceSpawns.length] || { x: -52, y: minFloor, z: 36 };
+      const safeY = Math.max(minFloor, p.y);
+      await rcon.send(`tp ${username} ${p.x} ${safeY} ${p.z}`).catch(() => {});
+      console.log(`[rescue] tp ${username} to safe surface (${p.x}, ${safeY}, ${p.z})`);
     },
     placeBlock: async (x, y, z, blockName) => {
       const rcon = await getRcon();

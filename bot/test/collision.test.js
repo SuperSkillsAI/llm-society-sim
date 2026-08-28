@@ -56,14 +56,19 @@ console.log('3. Testing Coordinate Packing...');
 const k1 = packKey(0, 64, 0)
 const k2 = packKey(-52, 64, 36)
 const k3 = packKey(-500, -30, 500)
+const kMin = packKey(-524288, -2048, -524288)
+const kMax = packKey(524287, 2047, 524287)
 assert.notStrictEqual(k1, k2)
 assert.notStrictEqual(k2, k3)
-assert(Number.isSafeInteger(k1))
-assert(Number.isSafeInteger(k2))
-assert(Number.isSafeInteger(k3))
+assert(Number.isSafeInteger(k1), 'k1 must be safe integer')
+assert(Number.isSafeInteger(k2), 'k2 must be safe integer')
+assert(Number.isSafeInteger(k3), 'k3 must be safe integer')
+assert(Number.isSafeInteger(kMin), 'kMin boundary must be safe integer')
+assert(Number.isSafeInteger(kMax), 'kMax boundary must be safe integer')
+assert(kMin >= 0, 'Packed keys must be non-negative')
 console.log('✓ Coordinate Packing Passed')
 
-// 4. Test ChunkWorld Loading, Unloading & Queries
+// 4. Test ChunkWorld Loading, Unloading & Queries (including 98,304-block multi-palette stress test)
 console.log('4. Testing ChunkWorld Loading & Querying...');
 const cw = new ChunkWorld()
 const chunk1 = new Chunk()
@@ -77,9 +82,51 @@ assert.strictEqual(cw.getBlockStateId(-64 + 7, 70, 32 + 7), mcData.blocksByName[
 assert.strictEqual(cw.getBlockStateId(-64 + 15, -20, 32 + 15), mcData.blocksByName['deepslate'].defaultState)
 assert.strictEqual(cw.getBlockStateId(-64 + 1, 64, 32 + 1), 0, 'Unset block is air')
 
+// Multi-palette 24-section chunk verification (98,304 voxels)
+const multiChunk = new Chunk()
+for (let sec = 0; sec < 24; sec++) {
+  const baseY = -64 + sec * 16
+  const blockCount = (sec % 10) + 1
+  for (let lx = 0; lx < 16; lx++) {
+    for (let lz = 0; lz < 16; lz++) {
+      const ly = (lx + lz) % 16
+      const state = (sec * 50 + ((lx * 16 + lz) % blockCount) + 1)
+      multiChunk.setBlockStateId(new Vec3(lx, baseY + ly, lz), state)
+    }
+  }
+}
+const multiCw = new ChunkWorld()
+multiCw.addChunk(0, 0, multiChunk.toJson())
+for (let sec = 0; sec < 24; sec++) {
+  const baseY = -64 + sec * 16
+  for (let lx = 0; lx < 16; lx++) {
+    for (let lz = 0; lz < 16; lz++) {
+      for (let ly = 0; ly < 16; ly++) {
+        const pos = new Vec3(lx, baseY + ly, lz)
+        const expected = multiChunk.getBlockStateId(pos)
+        const actual = multiCw.getBlockStateId(pos.x, pos.y, pos.z)
+        assert.strictEqual(actual, expected, `Voxel mismatch at ${pos.x},${pos.y},${pos.z}`)
+      }
+    }
+  }
+}
+
 cw.removeChunk(-64, 32)
 assert.strictEqual(cw.getBlockStateId(-64 + 0, 64, 32 + 0), null, 'Unloaded chunk returns null')
 console.log('✓ ChunkWorld Loading & Querying Passed')
+
+// 4b. Test Buffer Slicing in loadSolids
+console.log('4b. Testing Buffer Slicing in loadSolids...');
+const sliceWorld = new WorldCollision()
+const rawCoords = new Int16Array([10, 64, -20, 15, 65, -30])
+const largeBuf = Buffer.alloc(100)
+Buffer.from(rawCoords.buffer).copy(largeBuf, 16)
+const slicedBuf = largeBuf.subarray(16, 16 + rawCoords.byteLength)
+sliceWorld.loadSolids(slicedBuf)
+assert.strictEqual(sliceWorld.isSolid(10, 64, -20), true, 'Solid from sliced buffer must be recognized')
+assert.strictEqual(sliceWorld.isSolid(15, 65, -30), true, 'Second solid from sliced buffer must be recognized')
+assert.strictEqual(sliceWorld.isSolid(0, 0, 0), false, 'Byte offset 0 must not be read')
+console.log('✓ Buffer Slicing in loadSolids Passed')
 
 // 5. Test Unified WorldCollision (Solids + Chunks + Block Updates)
 console.log('5. Testing Unified WorldCollision...');
@@ -361,6 +408,222 @@ assert(pSlide.x <= 1.7 + 1e-4, 'X movement must be blocked by wall at x=2')
 assert.strictEqual(Math.abs(pSlide.z - 1.0) < 1e-4, true, 'Z movement along the wall must slide smoothly (+1.0)')
 console.log('✓ Diagonal Sliding Along Walls Passed')
 
+// 12. Test Thick Multi-Block Ceiling Clamping & Sprint Jumping
+console.log('12. Testing Thick Multi-Block Ceiling Clamping & Sprint Jumping...');
+const thickCeilWorld = new WorldCollision()
+// Floor at y=63 (top 64), 3-block thick ceiling at y=66..68 (bottom=66.0, clearance=2.0)
+for (let x = -5; x <= 5; x++) {
+  for (let z = -5; z <= 5; z++) {
+    thickCeilWorld.solids.add(packKey(x, 63, z))
+    for (let cy = 66; cy <= 68; cy++) {
+      thickCeilWorld.solids.add(packKey(x, cy, z))
+    }
+  }
+}
+// Sprint jump upward with JUMP_V_HACK = 14 and large dt = 0.05
+let pSprintJump = { x: 0, y: 64, z: 0, vy: 14, onGround: false }
+const dtLarge = 0.05
+for (let i = 0; i < 40; i++) {
+  const ny = pSprintJump.y + pSprintJump.vy * dtLarge
+  if (pSprintJump.vy > 0) {
+    const ceil = thickCeilWorld.ceilingContact(pSprintJump.x, pSprintJump.y, ny, pSprintJump.z, 0.3, 1.8)
+    if (ceil !== null || thickCeilWorld.collidesAt(pSprintJump.x, ny, pSprintJump.z, 0.3, 1.8)) {
+      pSprintJump.vy = 0
+      if (ceil !== null) {
+        pSprintJump.y = Math.min(ny, ceil - 1.8)
+      } else {
+        const ceilBY = Math.floor(ny + 1.8 - 1e-5)
+        pSprintJump.y = Math.min(ny, ceilBY - 1.8)
+      }
+    } else {
+      pSprintJump.y = ny
+    }
+  } else {
+    pSprintJump.vy = Math.max(-40, pSprintJump.vy - 30 * dtLarge)
+    const nyFall = pSprintJump.y + pSprintJump.vy * dtLarge
+    const fallDist = Math.max(2.0, (pSprintJump.y - nyFall) + 0.5)
+    const g = thickCeilWorld.groundBelow(pSprintJump.x, pSprintJump.y + 0.05, pSprintJump.z, fallDist, 0.3)
+    if (g !== null && pSprintJump.y >= g - 0.05 && nyFall <= g) {
+      pSprintJump.y = g
+      pSprintJump.vy = 0
+      pSprintJump.onGround = true
+      break
+    } else {
+      pSprintJump.y = nyFall
+    }
+  }
+}
+assert.strictEqual(pSprintJump.y <= 64.2 + 1e-5, true, 'Head must not penetrate thick ceiling (max Y=64.2, head=66.0)')
+assert.strictEqual(pSprintJump.onGround, true, 'Player must safely land back on floor at y=64')
+console.log('✓ Thick Multi-Block Ceiling Clamping Passed')
+
+// 13. Test Falling Through Holes / Ravines in Plaza Floor
+console.log('13. Testing Falling Through Holes / Ravines in Plaza Floor...');
+const pitWorld = new WorldCollision()
+// Ground at x <= 0: y=63 (top=64)
+// Ground at x > 0: subterranean cave floor at y=-41 (top=-40)
+for (let z = -5; z <= 5; z++) {
+  for (let x = -5; x <= 0; x++) pitWorld.solids.add(packKey(x, 63, z))
+  for (let x = 1; x <= 5; x++) pitWorld.solids.add(packKey(x, -41, z))
+}
+
+let pPit = { x: 2, y: 64, z: 0, vy: 0, onGround: true }
+const floorY = 64
+for (let frame = 0; frame < 300; frame++) {
+  if (!pPit.onGround) pPit.vy = Math.max(-40, pPit.vy - 30 * 0.016)
+  const ny = pPit.y + pPit.vy * 0.016
+
+  if (pPit.vy <= 0) {
+    const fallDist = Math.max(2.0, (pPit.y - ny) + 0.5)
+    const ground = pitWorld.groundBelow(pPit.x, pPit.y + 0.05, pPit.z, fallDist, 0.3)
+    if (ground !== null && pPit.y >= ground - 0.05 && ny <= ground) {
+      pPit.y = ground
+      pPit.vy = 0
+      pPit.onGround = true
+      break
+    } else if (!pitWorld.hasChunk(pPit.x, pPit.z) && pitWorld.solids.size === 0 && floorY !== null && pPit.y >= floorY - 0.05 && ny <= floorY) {
+      pPit.y = floorY
+      pPit.vy = 0
+      pPit.onGround = true
+      break
+    } else {
+      pPit.y = ny
+      pPit.onGround = false
+    }
+  }
+}
+assert.strictEqual(pPit.onGround, true, 'Player must land on subterranean cave ground')
+assert.strictEqual(pPit.y, -40, 'Player must fall through the hole to y=-40 without getting stuck at floorY=64')
+console.log('✓ Falling Through Holes / Ravines in Plaza Floor Passed')
+
+// 14. Test Auto-Step Headroom Check Under Low Ceiling
+console.log('14. Testing Auto-Step Headroom Check Under Low Ceiling...');
+const lowCeilWorld = new WorldCollision()
+for (let x = -5; x <= 0; x++) {
+  for (let z = -5; z <= 5; z++) {
+    lowCeilWorld.solids.add(packKey(x, 63, z)) // floor top=64
+    lowCeilWorld.solids.add(packKey(x, 67, z)) // high ceiling bottom=67
+  }
+}
+// Slabs at x=1..3 (top=64.5) with low ceiling at y=66 (clearance = 1.5 < 1.8)
+for (let x = 1; x <= 3; x++) {
+  for (let z = -5; z <= 5; z++) {
+    lowCeilWorld.setBlockUpdate({ x, y: 64, z }, bottomSlabState)
+    lowCeilWorld.solids.add(packKey(x, 66, z))
+  }
+}
+let pLowCeil = { x: 0, y: 64, z: 0, onGround: true }
+function tryMoveLowCeil (axis, delta) {
+  if (delta === 0) return
+  const maxSubStep = 0.2
+  const steps = Math.ceil(Math.abs(delta) / maxSubStep)
+  const stepDelta = delta / steps
+  for (let s = 0; s < steps; s++) {
+    const targetX = axis === 'x' ? pLowCeil.x + stepDelta : pLowCeil.x
+    const targetZ = axis === 'z' ? pLowCeil.z + stepDelta : pLowCeil.z
+    if (!lowCeilWorld.collidesAt(targetX, pLowCeil.y, targetZ, 0.3, 1.8)) {
+      if (axis === 'x') pLowCeil.x = targetX
+      if (axis === 'z') pLowCeil.z = targetZ
+    } else if (pLowCeil.onGround) {
+      let stepped = false
+      for (let step = 0.05; step <= 0.6 + 1e-4; step += 0.05) {
+        const stepY = pLowCeil.y + step
+        if (lowCeilWorld.collidesAt(pLowCeil.x, stepY, pLowCeil.z, 0.3, 1.8)) break
+        if (!lowCeilWorld.collidesAt(targetX, stepY, targetZ, 0.3, 1.8)) {
+          const g = lowCeilWorld.groundBelow(targetX, stepY + 0.05, targetZ, 4, 0.3)
+          if (g !== null && g > pLowCeil.y && g <= pLowCeil.y + 0.6 + 1e-4) {
+            if (!lowCeilWorld.collidesAt(targetX, g, targetZ, 0.3, 1.8)) {
+              if (axis === 'x') pLowCeil.x = targetX
+              if (axis === 'z') pLowCeil.z = targetZ
+              pLowCeil.y = g
+              stepped = true
+              break
+            }
+          }
+        }
+      }
+      if (!stepped) break
+    } else {
+      break
+    }
+  }
+}
+for (let i = 0; i < 20; i++) tryMoveLowCeil('x', 0.1)
+assert(pLowCeil.x <= 0.7 + 1e-4, 'Auto-step must be blocked when ceiling clearance < 1.8 blocks')
+assert.strictEqual(pLowCeil.y, 64, 'Player must remain on floor at y=64')
+console.log('✓ Auto-Step Headroom Check Under Low Ceiling Passed')
+
+// 15. Test Terminal Velocity Drop Onto Thin 0.5 Bottom Slab
+console.log('15. Testing Terminal Velocity Drop Onto Thin 0.5 Slab...');
+const slabFallWorld = new WorldCollision()
+for (let x = -2; x <= 2; x++) {
+  for (let z = -2; z <= 2; z++) {
+    slabFallWorld.setBlockUpdate({ x, y: 64, z }, bottomSlabState)
+  }
+}
+let pSlabFall = { x: 0, y: 100, z: 0, vy: -40, onGround: false }
+for (let frame = 0; frame < 200; frame++) {
+  pSlabFall.vy = Math.max(-40, pSlabFall.vy - 30 * 0.05)
+  const ny = pSlabFall.y + pSlabFall.vy * 0.05
+  const fallDist = Math.max(2.0, (pSlabFall.y - ny) + 0.5)
+  const ground = slabFallWorld.groundBelow(pSlabFall.x, pSlabFall.y + 0.05, pSlabFall.z, fallDist, 0.3)
+  if (ground !== null && pSlabFall.y >= ground - 0.05 && ny <= ground) {
+    pSlabFall.y = ground
+    pSlabFall.vy = 0
+    pSlabFall.onGround = true
+    break
+  } else {
+    pSlabFall.y = ny
+  }
+}
+assert.strictEqual(pSlabFall.onGround, true, 'Falling player must land on slab')
+assert.strictEqual(pSlabFall.y, 64.5, 'Must land precisely on 0.5 slab top (y=64.5) without tunneling')
+console.log('✓ Terminal Velocity Drop Onto Thin 0.5 Slab Passed')
+
+// 16. Test Horizontal Substepping Against 1-Block Thin Walls During Frame Lag
+console.log('16. Testing Horizontal Substepping Against 1-Block Walls...');
+const lagWorld = new WorldCollision()
+for (let x = -5; x <= 5; x++) {
+  for (let z = -5; z <= 5; z++) lagWorld.solids.add(packKey(x, 63, z))
+}
+// Thin 1-block wall at x=2, y=64..65
+for (let z = -5; z <= 5; z++) {
+  lagWorld.solids.add(packKey(2, 64, z))
+  lagWorld.solids.add(packKey(2, 65, z))
+}
+let pLag = { x: 0.5, y: 64, z: 0, onGround: true }
+// Single large sprint step: delta = 0.8 blocks (simulating dt = 0.05 at sprint speed 16)
+function tryMoveLag (axis, delta) {
+  if (delta === 0) return
+  const maxSubStep = 0.2
+  const steps = Math.ceil(Math.abs(delta) / maxSubStep)
+  const stepDelta = delta / steps
+  for (let s = 0; s < steps; s++) {
+    const targetX = axis === 'x' ? pLag.x + stepDelta : pLag.x
+    const targetZ = axis === 'z' ? pLag.z + stepDelta : pLag.z
+    if (!lagWorld.collidesAt(targetX, pLag.y, targetZ, 0.3, 1.8)) {
+      if (axis === 'x') pLag.x = targetX
+      if (axis === 'z') pLag.z = targetZ
+    } else {
+      break
+    }
+  }
+}
+for (let i = 0; i < 5; i++) tryMoveLag('x', 0.8)
+assert(pLag.x <= 1.7 + 1e-4, 'Player must be stopped at x=1.7 before wall at x=2 without tunneling')
+assert(pLag.x >= 1.69, 'Substepping must allow player to smoothly reach the wall edge')
+console.log('✓ Horizontal Substepping Against 1-Block Walls Passed')
+
+// 17. Test hasChunk Queries
+console.log('17. Testing hasChunk across coordinates...');
+const hasChunkWorld = new WorldCollision()
+const dummyChunk = new Chunk()
+hasChunkWorld.addChunk(-32, 48, dummyChunk.toJson())
+assert.strictEqual(hasChunkWorld.hasChunk(-32, 48), true)
+assert.strictEqual(hasChunkWorld.hasChunk(-25, 55), true, 'Unaligned coords within chunk must return true')
+assert.strictEqual(hasChunkWorld.hasChunk(0, 0), false, 'Unloaded chunk must return false')
+console.log('✓ hasChunk Queries Passed')
+
 console.log('\n==========================================')
-console.log('ALL COLLISION PHYSICS TESTS PASSED! (11/11)')
+console.log('ALL COLLISION PHYSICS TESTS PASSED! (17/17)')
 console.log('==========================================\n')

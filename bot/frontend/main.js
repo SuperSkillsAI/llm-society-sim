@@ -171,40 +171,51 @@ let lastMoveSent = 0
 function tryMoveAxis (axis, delta) {
   if (delta === 0) return
 
-  const targetX = axis === 'x' ? player.x + delta : player.x
-  const targetZ = axis === 'z' ? player.z + delta : player.z
+  const maxSubStep = 0.2
+  const steps = Math.ceil(Math.abs(delta) / maxSubStep)
+  const stepDelta = delta / steps
 
-  // 1. Direct move at current elevation
-  if (!collisionWorld.collidesAt(targetX, player.y, targetZ, PW, PH)) {
-    if (axis === 'x') player.x = targetX
-    if (axis === 'z') player.z = targetZ
-  } else if (player.onGround) {
-    // 2. Auto-step up over stairs/slabs/terrain transitions (up to MAX_STEP)
-    for (let step = 0.05; step <= MAX_STEP + 1e-4; step += 0.05) {
-      const stepY = player.y + step
-      // Ensure headroom above current position
-      if (collisionWorld.collidesAt(player.x, stepY, player.z, PW, PH)) break
-      // Check if target is clear at stepped height
-      if (!collisionWorld.collidesAt(targetX, stepY, targetZ, PW, PH)) {
-        const g = collisionWorld.groundBelow(targetX, stepY + 0.05, targetZ, 4, PW)
-        if (g !== null && g > player.y && g <= player.y + MAX_STEP + 1e-4) {
-          if (!collisionWorld.collidesAt(targetX, g, targetZ, PW, PH)) {
-            if (axis === 'x') player.x = targetX
-            if (axis === 'z') player.z = targetZ
-            player.y = g
-            break
+  for (let s = 0; s < steps; s++) {
+    const targetX = axis === 'x' ? player.x + stepDelta : player.x
+    const targetZ = axis === 'z' ? player.z + stepDelta : player.z
+
+    // 1. Direct move at current elevation
+    if (!collisionWorld.collidesAt(targetX, player.y, targetZ, PW, PH)) {
+      if (axis === 'x') player.x = targetX
+      if (axis === 'z') player.z = targetZ
+    } else if (player.onGround) {
+      // 2. Auto-step up over stairs/slabs/terrain transitions (up to MAX_STEP)
+      let stepped = false
+      for (let step = 0.05; step <= MAX_STEP + 1e-4; step += 0.05) {
+        const stepY = player.y + step
+        // Ensure headroom above current position
+        if (collisionWorld.collidesAt(player.x, stepY, player.z, PW, PH)) break
+        // Check if target is clear at stepped height
+        if (!collisionWorld.collidesAt(targetX, stepY, targetZ, PW, PH)) {
+          const g = collisionWorld.groundBelow(targetX, stepY + 0.05, targetZ, 4, PW)
+          if (g !== null && g > player.y && g <= player.y + MAX_STEP + 1e-4) {
+            if (!collisionWorld.collidesAt(targetX, g, targetZ, PW, PH)) {
+              if (axis === 'x') player.x = targetX
+              if (axis === 'z') player.z = targetZ
+              player.y = g
+              stepped = true
+              break
+            }
           }
         }
       }
+      if (!stepped) break
+    } else {
+      break
     }
-  }
 
-  // 3. Smooth step-down when walking over downward steps/slopes while on ground
-  if (player.onGround && player.vy <= 0) {
-    const g = collisionWorld.groundBelow(player.x, player.y + 0.05, player.z, 2, PW)
-    if (g !== null && g < player.y && g >= player.y - MAX_STEP) {
-      if (!collisionWorld.collidesAt(player.x, g, player.z, PW, PH)) {
-        player.y = g
+    // 3. Smooth step-down when walking over downward steps/slopes while on ground
+    if (player.onGround && player.vy <= 0) {
+      const g = collisionWorld.groundBelow(player.x, player.y + 0.05, player.z, 2, PW)
+      if (g !== null && g < player.y && g >= player.y - MAX_STEP) {
+        if (!collisionWorld.collidesAt(player.x, g, player.z, PW, PH)) {
+          player.y = g
+        }
       }
     }
   }
@@ -235,14 +246,10 @@ function updatePlayer (dt) {
   }
 
   // --- vertical ---
-  if (ascend) {
-    // Administrative noclip fly up
-    player.y += FLY_SPEED * dt
-    player.vy = 0
-    player.onGround = false
-  } else if (descend) {
-    // Physics override: move downward through any blocks / ground
-    player.y -= FLY_SPEED * dt
+  if (ascend || descend) {
+    // Administrative noclip fly up / descend
+    const vDir = (ascend ? 1 : 0) - (descend ? 1 : 0)
+    player.y += vDir * FLY_SPEED * dt
     player.vy = 0
     player.onGround = false
   } else {
@@ -258,28 +265,34 @@ function updatePlayer (dt) {
 
     if (player.vy <= 0) {
       // Falling / gravity
-      const ground = collisionWorld.groundBelow(player.x, player.y + 0.05, player.z, 64, PW)
+      const fallDist = Math.max(2.0, (player.y - ny) + 0.5)
+      const ground = collisionWorld.groundBelow(player.x, player.y + 0.05, player.z, fallDist, PW)
       if (ground !== null && player.y >= ground - 0.05 && ny <= ground) {
         // Landing on solid ground voxel from above
         player.y = ground
         player.vy = 0
         player.onGround = true
-      } else if (floorY !== null && player.y >= floorY - 0.05 && ny <= floorY) {
-        // Landing on the main plaza floor from above
+      } else if (!collisionWorld.hasChunk(player.x, player.z) && floorY !== null && player.y >= floorY - 0.05 && ny <= floorY) {
+        // Safety landing fallback only if chunks have not loaded at player's location
         player.y = floorY
         player.vy = 0
         player.onGround = true
       } else {
-        // In freefall or subterranean void / beneath surface
+        // In freefall or subterranean void / cave
         player.y = ny
         player.onGround = false
       }
     } else {
-      // Rising
-      if (collisionWorld.ceilingAbove(player.x, ny, player.z, PH, PW) || collisionWorld.collidesAt(player.x, ny, player.z, PW, PH)) {
+      // Rising / jumping
+      const ceil = collisionWorld.ceilingContact(player.x, player.y, ny, player.z, PW, PH)
+      if (ceil !== null || collisionWorld.collidesAt(player.x, ny, player.z, PW, PH)) {
         player.vy = 0
-        const ceilBY = Math.floor(ny + PH - 1e-5)
-        player.y = Math.min(ny, ceilBY - PH)
+        if (ceil !== null) {
+          player.y = Math.min(ny, ceil - PH)
+        } else {
+          const ceilBY = Math.floor(ny + PH - 1e-5)
+          player.y = Math.min(ny, ceilBY - PH)
+        }
       } else {
         player.y = ny
       }
@@ -360,6 +373,38 @@ function animateEntityLimbs (dt) {
   }
 }
 
+const { EspTracer } = require('./espTracer.js')
+const { ViewDistanceManager } = require('./viewDistance.js')
+
+const usernameToId = {}
+socket.on('entity', (e) => { if (e.username) usernameToId[e.username] = e.id })
+
+let anchorUsername = null
+let anchorMesh = null
+socket.on('anchorUsername', (name) => { anchorUsername = name })
+
+function getAgent1Target () {
+  if (anchorUsername === 'Agent_1' && anchorMesh && anchorMesh.position) {
+    return anchorMesh.position
+  }
+  if (usernameToId['Agent_1'] !== undefined && viewer.entities && viewer.entities.entities) {
+    const ent = viewer.entities.entities[usernameToId['Agent_1']]
+    if (ent && ent.position) return ent.position
+  }
+  if (viewer.entities && viewer.entities.entities) {
+    for (const id in viewer.entities.entities) {
+      const ent = viewer.entities.entities[id]
+      if (ent && (ent.username === 'Agent_1' || ent.name === 'Agent_1') && ent.position) {
+        return ent.position
+      }
+    }
+  }
+  return null
+}
+
+const espTracer = new EspTracer(viewer, player, getAgent1Target)
+const viewDistanceManager = new ViewDistanceManager(viewer, socket)
+
 let prev = performance.now()
 function tick () {
   const now = performance.now()
@@ -368,6 +413,7 @@ function tick () {
   updatePlayer(dt)
   viewer.update()
   animateEntityLimbs(dt)
+  espTracer.update()
   renderer.render(viewer.scene, viewer.camera)
 }
 function frame () { window.requestAnimationFrame(frame); tick() }
@@ -376,18 +422,9 @@ setInterval(() => { if (document.hidden) tick() }, 33)
 
 window.__player = player
 window.__collision = collisionWorld
+window.__espTracer = espTracer
+window.__viewDistance = viewDistanceManager
 window.__stepDt = (dt) => updatePlayer(dt)
-
-// ---------------------------------------------------------------------------
-// Agent tracking + speech bubbles
-// ---------------------------------------------------------------------------
-const usernameToId = {}
-socket.on('entity', (e) => { if (e.username) usernameToId[e.username] = e.id })
-
-const bubbles = {}
-let anchorUsername = null
-let anchorMesh = null
-socket.on('anchorUsername', (name) => { anchorUsername = name })
 
 function makeBubbleTexture (text) {
   const canvas = document.createElement('canvas')

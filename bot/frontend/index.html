@@ -27,11 +27,33 @@
   select, input, button { background: #222; color: #eee; border: 1px solid #444; border-radius: 4px; padding: 6px; }
   button { cursor: pointer; }
   button:hover { background: #333; }
+  #view-controls {
+    background: rgba(0,0,0,0.35); border: 1px solid #333; border-radius: 6px; padding: 8px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .view-header { display: flex; justify-content: space-between; align-items: center; }
+  .view-title { font-size: 13px; font-weight: 600; color: #9ad; }
+  .badge { font-size: 11px; padding: 2px 6px; border-radius: 4px; background: #0077aa; color: #fff; font-weight: bold; }
+  .view-btn-group { display: flex; gap: 6px; }
+  .btn-toggle { flex: 1; font-size: 12px; padding: 6px 4px; transition: all 0.15s ease; }
+  .btn-toggle.active { font-weight: 600; }
+  .view-hint { font-size: 10px; color: #888; text-align: right; }
 </style>
 </head>
 <body>
   <div id="viewer-canvas-slot"></div>
   <div id="panel">
+    <div id="view-controls">
+      <div class="view-header">
+        <span class="view-title">View Distance</span>
+        <span id="view-mode-badge" class="badge">Dynamic (4)</span>
+      </div>
+      <div class="view-btn-group">
+        <button id="btn-view-dynamic" class="btn-toggle active" type="button">Dynamic [4]</button>
+        <button id="btn-view-max" class="btn-toggle" type="button">Max [16]</button>
+      </div>
+      <div class="view-hint">Shortcut: [V]</div>
+    </div>
     <h2>Agent decisions</h2>
     <div id="decision-log"></div>
     <h2>Chat</h2>

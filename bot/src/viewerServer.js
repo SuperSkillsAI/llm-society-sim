@@ -58,14 +58,28 @@ export function startViewerServer(bot, { port, viewDistance = 8, solids = null, 
     active.add(entry);
 
     // Forward player position from client back to main harness & stream new chunks
-    if (onPlayerMove) {
-      socket.on("spectatorMove", (pos) => {
-        onPlayerMove(pos);
-        if (worldView && pos) {
-          worldView.updatePosition(vec3(pos.x, pos.y, pos.z));
+    socket.on("spectatorMove", (pos) => {
+      if (onPlayerMove) onPlayerMove(pos);
+      if (worldView && pos) {
+        worldView.updatePosition(vec3(pos.x, pos.y, pos.z));
+      }
+    });
+
+    // Real-time chunk view distance adjustment
+    socket.on("setViewDistance", async (data) => {
+      try {
+        const targetDistance = Math.min(32, Math.max(2, typeof data === "number" ? data : (data?.distance ?? (data?.mode === "max" ? 16 : 4))));
+        worldView.viewDistance = targetDistance;
+        if (boundBot && typeof boundBot.setSettings === "function") {
+          boundBot.setSettings({ viewDistance: Math.max(16, targetDistance) });
         }
-      });
-    }
+        if (worldView && worldView.lastPos) {
+          await worldView.updatePosition(worldView.lastPos, true);
+        }
+      } catch (err) {
+        console.error("[viewer] setViewDistance error:", err);
+      }
+    });
 
     socket.on("disconnect", () => {
       boundBot.removeListener("move", botPosition);

@@ -106,6 +106,7 @@ export function monumentSolids() {
 export function agentSpawnPoints(count) {
   const model = parseVoxFile(VOX_ASSET);
   const top = surfaceHeightMap(model, MONUMENT_ORIGIN);
+  const minFloor = floorY();
 
   const candidates = [];
   for (const [key, y] of top) {
@@ -118,8 +119,9 @@ export function agentSpawnPoints(count) {
       if (n === undefined || Math.abs(n - y) > 1) { flat = false; break; }
     }
     if (!flat) continue;
+    const standingY = Math.max(minFloor, y + 1);
     const distSq = (x - MONUMENT_ORIGIN.x) ** 2 + (z - MONUMENT_ORIGIN.z) ** 2;
-    candidates.push({ x, y: y + 1, z, distSq }); // y+1 = standing on top of that block
+    candidates.push({ x, y: standingY, z, distSq }); // standing on top of that block at or above floorY
   }
 
   candidates.sort((a, b) => a.distSq - b.distSq);

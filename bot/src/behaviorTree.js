@@ -21,7 +21,15 @@ const PATH_HARD_TIMEOUT = 6000; // ms — cancel any path older than this
 const PATH_STUCK_TIME = 2500;   // ms — after this long, check if bot actually moved
 const PATH_STUCK_DIST = 0.5;    // blocks — less than this = stuck
 
-export function makeBehaviorTree(bot, state) {
+const SAFE_X_MIN = -52;
+const SAFE_X_MAX = 52;
+const SAFE_Z_MIN = -52;
+const SAFE_Z_MAX = 52;
+
+export function makeBehaviorTree(bot, state, opts = {}) {
+  const floorY = opts?.floorY ?? 64;
+  const rescueAgent = opts?.rescueAgent;
+
   // Path-tracking state: detect stuck / timed-out navigation.
   let pathStartTime = 0;
   let pathStartPos = null;
@@ -61,6 +69,20 @@ export function makeBehaviorTree(bot, state) {
   return {
     // Called frequently. Returns true if it took an action (skip goal execution this tick).
     reflex() {
+      // --- Elevation check: rescue agent if fallen below ground plane ---
+      if (bot.entity?.position && bot.entity.position.y < floorY - 0.5) {
+        clearPath();
+        if (directWalkUntil > 0) {
+          bot.setControlState("forward", false);
+          bot.setControlState("sprint", false);
+          directWalkUntil = 0;
+        }
+        if (typeof rescueAgent === "function") {
+          rescueAgent(bot.username);
+        }
+        return true;
+      }
+
       // --- Don't interrupt an active direct-walk fallback ---
       if (Date.now() < directWalkUntil) return true;
       // If direct walk just expired, stop the forward control
@@ -116,13 +138,21 @@ export function makeBehaviorTree(bot, state) {
     },
 
     // Direct-walk fallback: used when pathfinder fails (called from agent.js).
-    // Bot picks a random direction, looks at it, and walks forward for 1.5s.
+    // Bot picks a safe direction (steering inward if near edges) and walks forward for 1.5s.
     forceWalk() {
       clearPath();
       const p = bot.entity.position;
-      const angle = Math.random() * Math.PI * 2;
+      let angle;
+      if (p.x < -46 || p.x > 46 || p.z < -46 || p.z > 46) {
+        // Steer back towards center plaza
+        angle = Math.atan2(36 - p.z, -52 - p.x);
+      } else {
+        angle = Math.random() * Math.PI * 2;
+      }
       const dist = 3 + Math.random() * 2;
-      const target = vec3(p.x + Math.cos(angle) * dist, p.y, p.z + Math.sin(angle) * dist);
+      const targetX = Math.max(SAFE_X_MIN, Math.min(SAFE_X_MAX, p.x + Math.cos(angle) * dist));
+      const targetZ = Math.max(SAFE_Z_MIN, Math.min(SAFE_Z_MAX, p.z + Math.sin(angle) * dist));
+      const target = vec3(targetX, Math.max(floorY, p.y), targetZ);
       bot.lookAt(target).then(() => {
         bot.setControlState("forward", true);
         directWalkUntil = Date.now() + 1500;
@@ -148,10 +178,12 @@ function eat(bot) {
 
 function flee(bot, hostile, beginPath) {
   const away = bot.entity.position.minus(hostile.position).normalize().scaled(6).plus(bot.entity.position);
-  beginPath(new pfGoals.GoalNearXZ(away.x, away.z, 2));
+  const targetX = Math.max(SAFE_X_MIN, Math.min(SAFE_X_MAX, away.x));
+  const targetZ = Math.max(SAFE_Z_MIN, Math.min(SAFE_Z_MAX, away.z));
+  beginPath(new pfGoals.GoalNearXZ(targetX, targetZ, 2));
 }
 
-// Pick a lively wander point near the plaza / player area
+// Pick a lively wander point bounded within the safe plaza / apron floor area
 function wander(bot, beginPath) {
   const p = bot.entity.position;
   const originX = -52;
@@ -159,9 +191,9 @@ function wander(bot, beginPath) {
   const distFromCenter = Math.hypot(p.x - originX, p.z - originZ);
 
   let targetX, targetZ;
-  if (distFromCenter > 20) {
-    // Steer back towards plaza center if wandered too far
-    const angle = Math.atan2(originZ - p.z, originX - p.x) + (Math.random() - 0.5) * 0.5;
+  if (p.x < -46 || p.x > 46 || p.z < -46 || p.z > 46 || distFromCenter > 16) {
+    // Steer back towards plaza center if wandered too far or near edge
+    const angle = Math.atan2(originZ - p.z, originX - p.x) + (Math.random() - 0.5) * 0.4;
     const dist = 3 + Math.random() * 4;
     targetX = p.x + Math.cos(angle) * dist;
     targetZ = p.z + Math.sin(angle) * dist;
@@ -172,6 +204,10 @@ function wander(bot, beginPath) {
     targetX = p.x + Math.cos(angle) * dist;
     targetZ = p.z + Math.sin(angle) * dist;
   }
+
+  // Strictly clamp wander goals within the safe apron boundary
+  targetX = Math.max(SAFE_X_MIN, Math.min(SAFE_X_MAX, targetX));
+  targetZ = Math.max(SAFE_Z_MIN, Math.min(SAFE_Z_MAX, targetZ));
   beginPath(new pfGoals.GoalNearXZ(targetX, targetZ, 2));
 }
 
