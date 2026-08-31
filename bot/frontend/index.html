@@ -2,75 +2,207 @@
 <html>
 <head>
 <meta charset="utf-8">
-<title>LLM Society</title>
+<title>LLM Society — Neural Transcript & World Viewer</title>
 <style>
-  html, body { margin: 0; height: 100%; overflow: hidden; font-family: -apple-system, sans-serif; background: #000; }
+  html, body { margin: 0; height: 100%; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace; background: #0a0a0c; }
   #viewer-canvas-slot { position: absolute; inset: 0; }
   #viewer-canvas-slot canvas { display: block; }
-  #panel {
-    position: absolute; top: 0; right: 0; width: 340px; height: 100%;
-    background: rgba(20,20,24,0.88); color: #eee; display: flex; flex-direction: column;
-    box-sizing: border-box; padding: 12px; gap: 10px; backdrop-filter: blur(4px);
+
+  /* Top Overlay & Crosshair */
+  #hud-overlay {
+    position: absolute; top: 12px; left: 16px; display: flex; flex-direction: column; gap: 6px;
+    pointer-events: none; text-shadow: 0 1px 3px rgba(0,0,0,0.8);
   }
-  #panel h2 { margin: 4px 0; font-size: 15px; color: #9ad; }
-  #decision-log, #chat-log { flex: 1; overflow-y: auto; font-size: 12px; border: 1px solid #333; border-radius: 6px; padding: 6px; background: rgba(0,0,0,0.3); }
-  #decision-log { flex: 1.2; }
-  #chat-log { flex: 1; }
-  .decision-row { margin-bottom: 4px; line-height: 1.4; }
-  .decision-row .agent { color: #7cf; font-weight: 600; }
-  .decision-row .goal { color: #fc7; }
-  .decision-row .reason { color: #999; }
-  .chat-row { margin-bottom: 4px; }
+  .hud-badge {
+    display: inline-flex; align-items: center; gap: 6px; background: rgba(15,17,23,0.75);
+    border: 1px solid rgba(255,255,255,0.12); padding: 4px 10px; border-radius: 6px; font-size: 12px; color: #eee;
+  }
+  .hud-hint { font-size: 11px; color: #8cf; }
+  #crosshair {
+    position: absolute; top: 50%; left: 50%; width: 6px; height: 6px; transform: translate(-50%, -50%);
+    border-radius: 50%; background: rgba(255,255,255,0.6); pointer-events: none;
+  }
+
+  /* Right Sidebar Panel: Cognitive Transcript */
+  #panel {
+    position: absolute; top: 0; right: 0; width: 420px; height: 100%;
+    background: rgba(13,15,20,0.92); color: #ddd; display: flex; flex-direction: column;
+    box-sizing: border-box; padding: 12px; gap: 8px; backdrop-filter: blur(10px);
+    border-left: 1px solid rgba(255,255,255,0.1);
+  }
+  
+  .panel-header {
+    display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.08);
+    padding-bottom: 8px;
+  }
+  .panel-title { font-size: 14px; font-weight: 700; color: #8cf; display: flex; align-items: center; gap: 6px; }
+
+  /* View Distance Controls */
+  #view-controls {
+    background: rgba(25,28,36,0.6); border: 1px solid rgba(255,255,255,0.08); border-radius: 6px; padding: 6px 8px;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .view-header { display: flex; justify-content: space-between; align-items: center; }
+  .view-title { font-size: 12px; font-weight: 600; color: #9ad; }
+  .view-btn-group { display: flex; gap: 6px; }
+  .btn-toggle {
+    flex: 1; font-size: 11px; padding: 4px 6px; border-radius: 4px; border: 1px solid #444;
+    background: #1e222b; color: #bbb; cursor: pointer; transition: all 0.15s ease;
+  }
+  .btn-toggle:hover { background: #2a303d; color: #fff; }
+  .btn-toggle.active { background: #0077aa; color: #fff; border-color: #0099dd; font-weight: bold; }
+  .view-hint { font-size: 10px; color: #777; text-align: right; }
+
+  /* Thinking Status Banner */
+  #thinking-status {
+    display: none; background: rgba(50,30,80,0.8); border: 1px solid #95f; border-radius: 6px;
+    padding: 6px 10px; font-size: 12px; color: #dfb; animation: pulseGlow 1.5s infinite alternate;
+  }
+  @keyframes pulseGlow {
+    from { box-shadow: 0 0 4px rgba(150,80,255,0.4); }
+    to { box-shadow: 0 0 12px rgba(150,80,255,0.9); }
+  }
+
+  /* Tabs */
+  .tab-bar { display: flex; gap: 6px; margin-top: 2px; }
+  .tab-btn {
+    flex: 1; font-size: 12px; padding: 6px; background: rgba(30,34,45,0.6); color: #888;
+    border: 1px solid rgba(255,255,255,0.06); border-radius: 4px; cursor: pointer; text-align: center;
+  }
+  .tab-btn.active { background: rgba(50,60,80,0.8); color: #8cf; border-color: #48a; font-weight: 600; }
+
+  /* Transcript & Chat Views */
+  #transcript-container, #chat-log {
+    flex: 1; overflow-y: auto; font-size: 12px; border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 6px; padding: 8px; background: rgba(0,0,0,0.4); display: flex; flex-direction: column; gap: 8px;
+  }
+  #chat-log { display: none; }
+
+  /* Transcript Card Styling (Claude Code Aesthetic) */
+  .transcript-card {
+    background: rgba(22,25,32,0.9); border: 1px solid rgba(255,255,255,0.08); border-radius: 6px;
+    padding: 8px; display: flex; flex-direction: column; gap: 5px; line-height: 1.4;
+  }
+  .transcript-header { display: flex; justify-content: space-between; align-items: center; }
+  .header-left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .step-agent { font-weight: 700; color: #7cf; font-size: 12px; }
+  .step-time { font-size: 10px; color: #666; }
+  .badge { font-size: 10px; padding: 1px 5px; border-radius: 3px; font-weight: 600; }
+  .badge-latency { background: #2b3544; color: #7ec; }
+  .badge-model { background: #3c2a4d; color: #d8f; }
+
+  .goal-build { background: #553e10; color: #fc7; border: 1px solid #862; }
+  .goal-wander { background: #1a3328; color: #7ed; border: 1px solid #264; }
+  .goal-farm { background: #233b18; color: #aeb; border: 1px solid #362; }
+  .goal-mine { background: #3b2820; color: #eca; border: 1px solid #543; }
+  .goal-chat { background: #262c4a; color: #9cf; border: 1px solid #357; }
+
+  .transcript-reason { font-size: 12px; color: #ddd; }
+  .transcript-say { font-size: 12px; color: #8ef; background: rgba(0,100,150,0.15); padding: 4px 6px; border-radius: 4px; }
+
+  .transcript-tools { background: rgba(0,0,0,0.3); border: 1px dashed rgba(255,255,255,0.12); border-radius: 4px; padding: 4px 6px; }
+  .tools-title { font-size: 11px; color: #aaa; margin-bottom: 2px; }
+  .tools-list { display: flex; flex-direction: column; gap: 2px; font-family: monospace; font-size: 11px; color: #fc7; }
+
+  .btn-inspect {
+    background: transparent; border: 1px solid rgba(255,255,255,0.12); color: #8ab; font-size: 10px;
+    border-radius: 3px; padding: 2px 6px; cursor: pointer; width: 100%; margin-top: 4px; text-align: left;
+  }
+  .btn-inspect:hover { background: rgba(255,255,255,0.05); color: #cef; }
+
+  .inspect-details {
+    margin-top: 6px; padding: 6px; background: #0c0e12; border-radius: 4px; border: 1px solid #222; font-size: 11px;
+  }
+  .context-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 6px; color: #aaa; }
+  .incoming-alert { grid-column: 1 / -1; color: #fc7; background: rgba(200,100,0,0.15); padding: 3px 5px; border-radius: 3px; }
+  .prompt-view pre, .response-view pre {
+    background: #060709; border: 1px solid #1a1a24; padding: 6px; border-radius: 4px; overflow-x: auto;
+    font-size: 10px; color: #9df; max-height: 120px; white-space: pre-wrap; word-break: break-all;
+  }
+
+  /* Chat Form & Quick-Chat HUD */
   #chat-form { display: flex; gap: 6px; }
   #chat-target { flex: 0 0 90px; }
   #chat-input { flex: 1; }
-  select, input, button { background: #222; color: #eee; border: 1px solid #444; border-radius: 4px; padding: 6px; }
-  button { cursor: pointer; }
-  button:hover { background: #333; }
-  #view-controls {
-    background: rgba(0,0,0,0.35); border: 1px solid #333; border-radius: 6px; padding: 8px;
-    display: flex; flex-direction: column; gap: 6px;
+  select, input, button {
+    background: #161a22; color: #eee; border: 1px solid #333; border-radius: 4px; padding: 6px; font-size: 12px;
   }
-  .view-header { display: flex; justify-content: space-between; align-items: center; }
-  .view-title { font-size: 13px; font-weight: 600; color: #9ad; }
-  .badge { font-size: 11px; padding: 2px 6px; border-radius: 4px; background: #0077aa; color: #fff; font-weight: bold; }
-  .view-btn-group { display: flex; gap: 6px; }
-  .btn-toggle { flex: 1; font-size: 12px; padding: 6px 4px; transition: all 0.15s ease; }
-  .btn-toggle.active { font-weight: 600; }
-  .view-hint { font-size: 10px; color: #888; text-align: right; }
+  input:focus, select:focus { outline: none; border-color: #58a; }
+  button { cursor: pointer; }
+  button:hover { background: #222834; }
+  #btn-send { background: #0077aa; color: #fff; border-color: #0088cc; }
+  #btn-send:hover { background: #0099dd; }
+
+  /* Quick-Chat Center Pop-up (Press [T]) */
+  #quick-chat-hud {
+    display: none; position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); width: 480px;
+    background: rgba(15,18,25,0.95); border: 1px solid #58a; border-radius: 8px; padding: 8px 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.8); z-index: 9999;
+  }
+  #quick-chat-hud form { display: flex; gap: 6px; }
+  #quick-chat-hud input { flex: 1; font-size: 13px; }
+  .hud-esc-hint { font-size: 10px; color: #777; margin-top: 4px; text-align: right; }
 </style>
 </head>
 <body>
   <div id="viewer-canvas-slot"></div>
+  <div id="crosshair"></div>
+
+  <div id="hud-overlay">
+    <div class="hud-badge">
+      <span>🕹️ Controls: <strong>WASD</strong> Move | <strong>Space</strong> Jump | <strong>Shift</strong> Sink</span>
+    </div>
+    <div class="hud-badge">
+      <span class="hud-hint">Press <strong>[T]</strong> to Chat & Command Agent_1 | <strong>[V]</strong> Toggle View Distance</span>
+    </div>
+  </div>
+
+  <div id="quick-chat-hud">
+    <form id="quick-chat-form">
+      <input id="quick-chat-input" type="text" placeholder="Command or chat with Agent_1 (e.g. 'build a tower', 'follow me')...">
+      <button type="submit" id="btn-quick-send">Send [Enter]</button>
+    </form>
+    <div class="hud-esc-hint">Press [Esc] to return to mouse-look</div>
+  </div>
+
   <div id="panel">
+    <div class="panel-header">
+      <span class="panel-title">🧠 Cognitive Transcript</span>
+      <span id="view-mode-badge" class="badge badge-latency">Dynamic (4)</span>
+    </div>
+
     <div id="view-controls">
       <div class="view-header">
         <span class="view-title">View Distance</span>
-        <span id="view-mode-badge" class="badge">Dynamic (4)</span>
+        <span class="view-hint">Press [V]</span>
       </div>
       <div class="view-btn-group">
         <button id="btn-view-dynamic" class="btn-toggle active" type="button">Dynamic [4]</button>
         <button id="btn-view-max" class="btn-toggle" type="button">Max [16]</button>
       </div>
-      <div class="view-hint">Shortcut: [V]</div>
     </div>
-    <h2>Agent decisions</h2>
-    <div id="decision-log"></div>
-    <h2>Chat</h2>
+
+    <div id="thinking-status"></div>
+
+    <div class="tab-bar">
+      <button id="tab-transcript" class="tab-btn active" type="button">🧠 Transcript Log</button>
+      <button id="tab-chat" class="tab-btn" type="button">💬 Chat History</button>
+    </div>
+
+    <div id="transcript-container"></div>
+    <div id="decision-log" style="display:none;"></div>
     <div id="chat-log"></div>
+
     <form id="chat-form">
       <select id="chat-target">
-        <option value="all">All</option>
         <option value="Agent_1">Agent_1</option>
-        <option value="Agent_2">Agent_2</option>
-        <option value="Agent_3">Agent_3</option>
-        <option value="Agent_4">Agent_4</option>
-        <option value="Agent_5">Agent_5</option>
+        <option value="all">All Agents</option>
       </select>
-      <input id="chat-input" type="text" placeholder="Say something...">
-      <button type="submit">Send</button>
+      <input id="chat-input" type="text" placeholder="Say something or command...">
+      <button id="btn-send" type="submit">Send</button>
     </form>
   </div>
+
   <script src="bubbles.js"></script>
 </body>
 </html>

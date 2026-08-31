@@ -55,12 +55,13 @@ wss.on("connection", (ws) => {
   ws.on("close", () => clients.delete(ws));
   ws.on("message", (raw) => {
     try {
-      const { target, text } = JSON.parse(raw.toString());
+      const { target, text, playerPos: msgPlayerPos } = JSON.parse(raw.toString());
+      const posToPass = msgPlayerPos || (havePlayerPos ? playerPos : null);
       if (target === "all") {
-        for (const b of Object.values(bots)) b.deliverPlayerMessage(text);
+        for (const b of Object.values(bots)) b.deliverPlayerMessage(text, posToPass);
       } else {
         const bot = bots[target];
-        if (bot) bot.deliverPlayerMessage(text);
+        if (bot) bot.deliverPlayerMessage(text, posToPass);
       }
     } catch (e) {
       console.error("bad ws message", e);
@@ -186,6 +187,7 @@ function spawnOne(profile, index, attempt = 0) {
       console.log(`[build] ${profile.name} placed ${cleanBlock} at (${bx}, ${by}, ${bz})`);
       broadcast({ type: "blockPlaced", x: bx, y: by, z: bz, block: cleanBlock, agent: profile.name });
     },
+    onThinking: (name, active) => broadcast({ type: "thinking", agent: name, active }),
     onSpeak: (name, text) => broadcast({ type: "speak", agent: name, text }),
     logDecision: (record) => {
       decisionLog.write(JSON.stringify(record) + "\n");

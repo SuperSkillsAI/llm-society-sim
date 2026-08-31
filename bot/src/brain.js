@@ -118,6 +118,7 @@ Decide your next action now in valid JSON format.`;
     let lastErr = null;
     for (const target of endpoints) {
       try {
+        const t0 = Date.now();
         const res = await fetch(target.url, {
           method: "POST",
           headers: {
@@ -137,6 +138,7 @@ Decide your next action now in valid JSON format.`;
         });
 
         if (res.ok) {
+          const latencyMs = Date.now() - t0;
           const data = await res.json();
           const rawContent = data.choices?.[0]?.message?.content || "";
           const parsed = this._parseJson(rawContent);
@@ -149,6 +151,21 @@ Decide your next action now in valid JSON format.`;
               ? parsed.buildActions.filter((b) => Number.isFinite(b.x) && Number.isFinite(b.y) && Number.isFinite(b.z) && b.block)
               : [],
             source: target.source,
+            model: target.model,
+            endpoint: target.url,
+            latencyMs,
+            rawPrompt: userPrompt,
+            systemPrompt,
+            rawResponse: rawContent,
+            contextSnapshot: {
+              position: context.position,
+              health: context.health,
+              inventory: context.inventory,
+              nearbyAgents: context.nearbyAgents,
+              nearbyBlocksCount: context.nearbyBlocks?.length || 0,
+              nearbyAirCount: context.nearbyAir?.length || 0,
+              incomingMessage: context.incomingMessage,
+            },
           };
         } else {
           const errText = await res.text().catch(() => "");

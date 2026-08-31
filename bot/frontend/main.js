@@ -375,6 +375,40 @@ function animateEntityLimbs (dt) {
 
 const { EspTracer } = require('./espTracer.js')
 const { ViewDistanceManager } = require('./viewDistance.js')
+const { TranscriptViewer } = require('./transcriptViewer.js')
+
+// Quick-Chat overlay helper
+const quickChatHud = document.getElementById('quick-chat-hud')
+const quickChatInput = document.getElementById('quick-chat-input')
+const quickChatForm = document.getElementById('quick-chat-form')
+
+function openQuickChat () {
+  if (!quickChatHud || !quickChatInput) return
+  quickChatHud.style.display = 'block'
+  if (document.pointerLockElement) document.exitPointerLock()
+  setTimeout(() => quickChatInput.focus(), 50)
+}
+
+function closeQuickChat () {
+  if (!quickChatHud || !quickChatInput) return
+  quickChatHud.style.display = 'none'
+  quickChatInput.value = ''
+  renderer.domElement.requestPointerLock()
+}
+
+window.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') {
+    if (e.code === 'Escape') {
+      if (quickChatHud && quickChatHud.style.display === 'block') closeQuickChat()
+      else e.target.blur()
+    }
+    return
+  }
+  if (e.code === 'KeyT' || e.code === 'Enter') {
+    e.preventDefault()
+    openQuickChat()
+  }
+})
 
 const usernameToId = {}
 socket.on('entity', (e) => { if (e.username) usernameToId[e.username] = e.id })
@@ -508,19 +542,53 @@ socket.on('version', (version) => {
 })
 
 // ---------------------------------------------------------------------------
-// Chat bridge
+// Chat bridge & Cognitive Transcript
 // ---------------------------------------------------------------------------
 const CHAT_WS_PORT = window.CHAT_WS_PORT || 3001
 const chatWs = new WebSocket(`ws://${window.location.hostname}:${CHAT_WS_PORT}`)
 
+const transcriptContainer = document.getElementById('transcript-container')
+const thinkingStatusEl = document.getElementById('thinking-status')
+const transcriptViewer = new TranscriptViewer(transcriptContainer, thinkingStatusEl)
+
 chatWs.addEventListener('message', (ev) => {
-  const data = JSON.parse(ev.data)
-  if (data.type === 'speak') showBubble(data.agent, data.text)
-  if (data.type === 'decision') logDecision(data)
+  try {
+    const data = JSON.parse(ev.data)
+    if (data.type === 'speak') showBubble(data.agent, data.text)
+    if (data.type === 'decision') {
+      transcriptViewer.addDecision(data)
+    }
+    if (data.type === 'thinking') {
+      transcriptViewer.setThinking(data.agent, data.active)
+    }
+  } catch (err) {
+    console.error('[ws message error]', err)
+  }
 })
+
+// Tab Switcher (Transcript Log vs Chat History)
+const tabTranscript = document.getElementById('tab-transcript')
+const tabChat = document.getElementById('tab-chat')
+const chatLogEl = document.getElementById('chat-log')
+
+if (tabTranscript && tabChat && transcriptContainer && chatLogEl) {
+  tabTranscript.addEventListener('click', () => {
+    tabTranscript.classList.add('active')
+    tabChat.classList.remove('active')
+    transcriptContainer.style.display = 'flex'
+    chatLogEl.style.display = 'none'
+  })
+  tabChat.addEventListener('click', () => {
+    tabChat.classList.add('active')
+    tabTranscript.classList.remove('active')
+    chatLogEl.style.display = 'flex'
+    transcriptContainer.style.display = 'none'
+  })
+}
 
 function logChat (agent, text) {
   const el = document.getElementById('chat-log')
+  if (!el) return
   const row = document.createElement('div')
   row.className = 'chat-row'
   row.innerHTML = `<strong>${escapeHtml(agent)}:</strong> ${escapeHtml(text)}`
@@ -528,28 +596,43 @@ function logChat (agent, text) {
   el.scrollTop = el.scrollHeight
 }
 
-function logDecision (d) {
-  const el = document.getElementById('decision-log')
-  const row = document.createElement('div')
-  row.className = 'decision-row'
-  row.innerHTML = `<span class="agent">${escapeHtml(d.agent)}</span> → <span class="goal">${escapeHtml(d.goal)}</span> <span class="reason">(${escapeHtml(d.reason)})</span>`
-  el.appendChild(row)
-  el.scrollTop = el.scrollHeight
-  while (el.children.length > 50) el.removeChild(el.firstChild)
-}
-
 function escapeHtml (s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 }
 
+// Side-panel chat form
 const form = document.getElementById('chat-form')
 const select = document.getElementById('chat-target')
 const input = document.getElementById('chat-input')
-form.addEventListener('submit', (e) => {
-  e.preventDefault()
-  const text = input.value.trim()
-  if (!text) return
-  chatWs.send(JSON.stringify({ target: select.value, text }))
-  logChat('You → ' + select.value, text)
-  input.value = ''
-})
+if (form && input && select) {
+  form.addEventListener('submit', (e) => {
+    e.preventDefault()
+    const text = input.value.trim()
+    if (!text) return
+    const payload = {
+      target: select.value,
+      text,
+      playerPos: { x: player.x, y: player.y, z: player.z }
+    }
+    chatWs.send(JSON.stringify(payload))
+    logChat('You → ' + select.value, text)
+    input.value = ''
+  })
+}
+
+// Quick-chat center overlay form
+if (quickChatForm && quickChatInput) {
+  quickChatForm.addEventListener('submit', (e) => {
+    e.preventDefault()
+    const text = quickChatInput.value.trim()
+    if (!text) return
+    const payload = {
+      target: 'Agent_1',
+      text,
+      playerPos: { x: player.x, y: player.y, z: player.z }
+    }
+    chatWs.send(JSON.stringify(payload))
+    logChat('You → Agent_1', text)
+    closeQuickChat()
+  })
+}

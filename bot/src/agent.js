@@ -66,14 +66,26 @@ export function spawnAgent(profile, opts) {
     // Slow loop: the only place tokens get spent. Recursive setTimeout with
     // randomized delay so agents naturally stagger.
     let slowTimer = null;
-    function scheduleSlowLoop() {
-      slowTimer = setTimeout(async () => {
-        try {
-          await runSlowLoop(bot, profile, state, opts);
-        } catch (e) {
-          console.error(`[brain] ${profile.name} loop error:`, e.message);
-        }
+    let isExecutingLoop = false;
+
+    async function triggerSlowLoopNow () {
+      if (isExecutingLoop) return;
+      if (slowTimer) clearTimeout(slowTimer);
+      isExecutingLoop = true;
+      try {
+        await runSlowLoop(bot, profile, state, opts);
+      } catch (e) {
+        console.error(`[brain] ${profile.name} loop error:`, e.message);
+      } finally {
+        isExecutingLoop = false;
         scheduleSlowLoop();
+      }
+    }
+
+    function scheduleSlowLoop() {
+      if (slowTimer) clearTimeout(slowTimer);
+      slowTimer = setTimeout(async () => {
+        await triggerSlowLoopNow();
       }, randomSlowDelay());
     }
     // First decision on startup
@@ -110,8 +122,17 @@ export function spawnAgent(profile, opts) {
   bot.on("end", (reason) => console.error(`[${profile.name}] disconnected:`, reason));
 
   // Called by the chat bridge when the human player messages this agent directly.
-  bot.deliverPlayerMessage = (text) => {
+  bot.deliverPlayerMessage = (text, playerPos = null) => {
     state.pendingMessage = text;
+    if (playerPos && bot.entity && bot.entity.position) {
+      try {
+        bot.lookAt(vec3(playerPos.x, playerPos.y + 1.5, playerPos.z));
+      } catch (_) {}
+    }
+    // Instant cognitive interrupt: trigger brain decision immediately
+    setTimeout(() => {
+      triggerSlowLoopNow?.().catch(() => {});
+    }, 50);
   };
 
   return bot;
@@ -188,7 +209,15 @@ async function runSlowLoop(bot, profile, state, opts) {
   state.pendingMessage = null;
 
   const tStart = Date.now();
-  const decision = await opts.brain.decide(profile, context);
+  opts.onThinking?.(profile.name, true);
+  let decision;
+  try {
+    decision = await opts.brain.decide(profile, context);
+  } catch (e) {
+    decision = { goal: "wander", reason: "error: " + e.message, source: "fallback" };
+  } finally {
+    opts.onThinking?.(profile.name, false);
+  }
   const latencyMs = Date.now() - tStart;
 
   state.currentGoal = decision.goal;
@@ -220,5 +249,16 @@ async function runSlowLoop(bot, profile, state, opts) {
     buildActions: decision.buildActions || [],
     latency_ms: latencyMs,
     source: decision.source || "llm",
+    model: decision.model || null,
+    endpoint: decision.endpoint || null,
+    rawPrompt: decision.rawPrompt || null,
+    rawResponse: decision.rawResponse || null,
+    contextSnapshot: decision.contextSnapshot || {
+      position: context.position,
+      health: context.health,
+      inventory: context.inventory,
+      nearbyAgents: context.nearbyAgents,
+      incomingMessage: context.incomingMessage,
+    },
   });
 }
