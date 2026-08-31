@@ -76,13 +76,35 @@ ${context.incomingMessage ? `\n🚨 INCOMING MESSAGE FROM HUMAN PLAYER: "${conte
 
 Decide your next action now in valid JSON format.`;
 
+    const remoteHost = process.env.MODEL_PC_HOST || "100.93.37.27";
     const endpoints = [
       {
         url: `${this.apiUrl}/chat/completions`,
         key: this.apiKey,
         model: this.model,
-        source: "unsloth_qwen_27b",
-        timeoutMs: 1500,
+        source: "remote_unsloth_qwen",
+        timeoutMs: 5000,
+      },
+      {
+        url: `http://${remoteHost}:8000/v1/chat/completions`,
+        key: this.apiKey,
+        model: this.model,
+        source: "remote_pc_vllm",
+        timeoutMs: 5000,
+      },
+      {
+        url: `http://${remoteHost}:11434/v1/chat/completions`,
+        key: "ollama",
+        model: "qwen2.5:1.5b",
+        source: "remote_pc_ollama",
+        timeoutMs: 5000,
+      },
+      {
+        url: `http://${remoteHost}:1234/v1/chat/completions`,
+        key: "lmstudio",
+        model: "qwen",
+        source: "remote_pc_lmstudio",
+        timeoutMs: 5000,
       },
       {
         url: "http://127.0.0.1:11434/v1/chat/completions",

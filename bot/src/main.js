@@ -36,9 +36,9 @@ for (let i = 1; i <= BOT_COUNT; i++) {
   });
 }
 
-// Unsloth Local Qwen Brain with resilient FallbackBrain
+// Unsloth Local/Remote Qwen Brain with resilient FallbackBrain
 const unslothBrain = new UnslothBrain({
-  apiUrl: process.env.UNSLOTH_API_URL || "http://127.0.0.1:8888/v1",
+  apiUrl: process.env.UNSLOTH_API_URL || "http://100.93.37.27:8000/v1",
   apiKey: process.env.UNSLOTH_API_KEY || "sk-unsloth-16d5648902607331627668509a8a0628",
   model: process.env.UNSLOTH_MODEL || "huihui-ai/Huihui-Qwen3.8-27B-abliterated-GGUF",
 });
