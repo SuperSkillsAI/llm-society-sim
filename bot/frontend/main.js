@@ -542,29 +542,42 @@ socket.on('version', (version) => {
 })
 
 // ---------------------------------------------------------------------------
-// Chat bridge & Cognitive Transcript
+// Chat bridge & Cognitive Transcript (Unified Socket.IO Architecture)
 // ---------------------------------------------------------------------------
-const CHAT_WS_PORT = window.CHAT_WS_PORT || 3001
-const chatWs = new WebSocket(`ws://${window.location.hostname}:${CHAT_WS_PORT}`)
-
 const transcriptContainer = document.getElementById('transcript-container')
 const thinkingStatusEl = document.getElementById('thinking-status')
 const transcriptViewer = new TranscriptViewer(transcriptContainer, thinkingStatusEl)
 
-chatWs.addEventListener('message', (ev) => {
-  try {
-    const data = JSON.parse(ev.data)
-    if (data.type === 'speak') showBubble(data.agent, data.text)
-    if (data.type === 'decision') {
-      transcriptViewer.addDecision(data)
-    }
-    if (data.type === 'thinking') {
-      transcriptViewer.setThinking(data.agent, data.active)
-    }
-  } catch (err) {
-    console.error('[ws message error]', err)
+// Socket.IO event listeners for unified single-port communication
+socket.on('decisionHistory', (history) => {
+  if (Array.isArray(history)) {
+    history.forEach((d) => transcriptViewer.addDecision(d))
   }
 })
+socket.on('speak', (data) => showBubble(data.agent, data.text))
+socket.on('decision', (data) => transcriptViewer.addDecision(data))
+socket.on('thinking', (data) => transcriptViewer.setThinking(data.agent, data.active))
+
+// Optional legacy ws bridge fallback for localhost (wrapped safely to prevent HTTPS DOMException)
+let chatWs = null
+try {
+  if (window.location.protocol === 'http:') {
+    const CHAT_WS_PORT = window.CHAT_WS_PORT || 3001
+    chatWs = new WebSocket(`ws://${window.location.hostname}:${CHAT_WS_PORT}`)
+    chatWs.addEventListener('message', (ev) => {
+      try {
+        const data = JSON.parse(ev.data)
+        if (data.type === 'speak') showBubble(data.agent, data.text)
+        if (data.type === 'decision') transcriptViewer.addDecision(data)
+        if (data.type === 'thinking') transcriptViewer.setThinking(data.agent, data.active)
+      } catch (err) {
+        console.error('[ws message error]', err)
+      }
+    })
+  }
+} catch (e) {
+  console.warn('[ws fallback disabled]', e)
+}
 
 // Tab Switcher (Transcript Log vs Chat History)
 const tabTranscript = document.getElementById('tab-transcript')
@@ -599,11 +612,6 @@ function logChat (agent, text) {
 function escapeHtml (s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
 }
-
-// Socket.IO event listeners for unified single-port communication
-socket.on('speak', (data) => showBubble(data.agent, data.text))
-socket.on('decision', (data) => transcriptViewer.addDecision(data))
-socket.on('thinking', (data) => transcriptViewer.setThinking(data.agent, data.active))
 
 function sendPlayerMessage (payload) {
   try {

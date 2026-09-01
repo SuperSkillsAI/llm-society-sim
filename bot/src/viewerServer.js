@@ -2,6 +2,7 @@
 // Serves our frontend/ (custom Shell Shockers 3D viewer + speech bubbles + chat)
 // and prismarine-viewer's public assets from the same origin.
 import path from "node:path";
+import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import express from "express";
 import http from "node:http";
@@ -19,6 +20,21 @@ const PRISMARINE_PUBLIC = path.join(
   "public"
 );
 const OUR_FRONTEND = path.join(__dirname, "..", "frontend");
+
+function loadRecentDecisions(limit = 40) {
+  try {
+    const logPath = path.join(__dirname, "..", "..", "logs", "decisions.jsonl");
+    if (!fs.existsSync(logPath)) return [];
+    const content = fs.readFileSync(logPath, "utf-8").trim();
+    if (!content) return [];
+    const lines = content.split("\n").filter(Boolean);
+    return lines.slice(-limit).map((l) => {
+      try { return JSON.parse(l); } catch (_) { return null; }
+    }).filter(Boolean);
+  } catch (_) {
+    return [];
+  }
+}
 
 export function startViewerServer(bot, { port, viewDistance = 8, solids = null, floorY = 64, center = null, spawn = null, onPlayerMove = null, onPlayerChat = null }) {
   const app = express();
@@ -41,6 +57,12 @@ export function startViewerServer(bot, { port, viewDistance = 8, solids = null, 
     // Ship the full solid-block set and floor height for client-side AABB collision
     if (solids) socket.emit("solids", solids);
     socket.emit("worldMeta", { floorY, spawn });
+
+    // Stream recent cognitive decisions so new tabs/public mirrors immediately display transcript history
+    const recent = loadRecentDecisions(40);
+    if (recent.length > 0) {
+      socket.emit("decisionHistory", recent);
+    }
 
     // Anchor chunk streaming at monument center
     const anchor = center ? vec3(center.x, center.y, center.z) : boundBot.entity.position;

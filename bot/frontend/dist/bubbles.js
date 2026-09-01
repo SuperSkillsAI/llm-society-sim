@@ -58344,25 +58344,36 @@
       new TWEEN.Tween(anchorMesh.position).to({ x: pos.x, y: pos.y, z: pos.z }, 50).start();
     });
   });
-  var CHAT_WS_PORT = window.CHAT_WS_PORT || 3001;
-  var chatWs = new WebSocket(`ws://${window.location.hostname}:${CHAT_WS_PORT}`);
   var transcriptContainer = document.getElementById("transcript-container");
   var thinkingStatusEl = document.getElementById("thinking-status");
   var transcriptViewer = new TranscriptViewer2(transcriptContainer, thinkingStatusEl);
-  chatWs.addEventListener("message", (ev) => {
-    try {
-      const data = JSON.parse(ev.data);
-      if (data.type === "speak") showBubble(data.agent, data.text);
-      if (data.type === "decision") {
-        transcriptViewer.addDecision(data);
-      }
-      if (data.type === "thinking") {
-        transcriptViewer.setThinking(data.agent, data.active);
-      }
-    } catch (err) {
-      console.error("[ws message error]", err);
+  socket.on("decisionHistory", (history) => {
+    if (Array.isArray(history)) {
+      history.forEach((d) => transcriptViewer.addDecision(d));
     }
   });
+  socket.on("speak", (data) => showBubble(data.agent, data.text));
+  socket.on("decision", (data) => transcriptViewer.addDecision(data));
+  socket.on("thinking", (data) => transcriptViewer.setThinking(data.agent, data.active));
+  var chatWs = null;
+  try {
+    if (window.location.protocol === "http:") {
+      const CHAT_WS_PORT = window.CHAT_WS_PORT || 3001;
+      chatWs = new WebSocket(`ws://${window.location.hostname}:${CHAT_WS_PORT}`);
+      chatWs.addEventListener("message", (ev) => {
+        try {
+          const data = JSON.parse(ev.data);
+          if (data.type === "speak") showBubble(data.agent, data.text);
+          if (data.type === "decision") transcriptViewer.addDecision(data);
+          if (data.type === "thinking") transcriptViewer.setThinking(data.agent, data.active);
+        } catch (err) {
+          console.error("[ws message error]", err);
+        }
+      });
+    }
+  } catch (e) {
+    console.warn("[ws fallback disabled]", e);
+  }
   var tabTranscript = document.getElementById("tab-transcript");
   var tabChat = document.getElementById("tab-chat");
   var chatLogEl = document.getElementById("chat-log");
@@ -58392,9 +58403,6 @@
   function escapeHtml2(s) {
     return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   }
-  socket.on("speak", (data) => showBubble(data.agent, data.text));
-  socket.on("decision", (data) => transcriptViewer.addDecision(data));
-  socket.on("thinking", (data) => transcriptViewer.setThinking(data.agent, data.active));
   function sendPlayerMessage(payload) {
     try {
       socket.emit("playerChat", payload);
