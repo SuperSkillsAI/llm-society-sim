@@ -146,7 +146,7 @@ function rightVec (yaw) { return { x: Math.cos(yaw), z: -Math.sin(yaw) } }
 const keys = new Set()
 const MOVE_CODES = new Set(['KeyW', 'KeyS', 'KeyA', 'KeyD', 'Space', 'ShiftLeft', 'ArrowUp', 'ArrowDown'])
 window.addEventListener('keydown', (e) => {
-  if (e.target.tagName === 'INPUT') return
+  if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return
   if (MOVE_CODES.has(e.code)) { keys.add(e.code); e.preventDefault() }
 })
 window.addEventListener('keyup', (e) => { keys.delete(e.code) })
@@ -502,9 +502,11 @@ function roundRect (ctx, x, y, w, h, r) {
   ctx.closePath()
 }
 
+const bubbles = {}
+
 function showBubble (username, text) {
   logChat(username, text)
-  const mesh = username === anchorUsername ? anchorMesh : viewer.entities.entities[usernameToId[username]]
+  const mesh = username === anchorUsername ? anchorMesh : viewer.entities?.entities?.[usernameToId[username]]
   if (!mesh) return
   if (bubbles[username]) {
     if (bubbles[username].sprite.material.map) bubbles[username].sprite.material.map.dispose()

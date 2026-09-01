@@ -39,7 +39,12 @@ function loadRecentDecisions(limit = 40) {
 export function startViewerServer(bot, { port, viewDistance = 8, solids = null, floorY = 64, center = null, spawn = null, onPlayerMove = null, onPlayerChat = null }) {
   const app = express();
   const server = http.createServer(app);
-  const io = new SocketIOServer(server, { path: "/socket.io", perMessageDeflate: { threshold: 1024 }, maxHttpBufferSize: 5e7 });
+  const io = new SocketIOServer(server, {
+    path: "/socket.io",
+    cors: { origin: "*", methods: ["GET", "POST"] },
+    perMessageDeflate: { threshold: 1024 },
+    maxHttpBufferSize: 5e7
+  });
 
   // Priority static files
   app.use(express.static(OUR_FRONTEND));
