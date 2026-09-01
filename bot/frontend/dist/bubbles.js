@@ -58392,6 +58392,19 @@
   function escapeHtml2(s) {
     return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   }
+  socket.on("speak", (data) => showBubble(data.agent, data.text));
+  socket.on("decision", (data) => transcriptViewer.addDecision(data));
+  socket.on("thinking", (data) => transcriptViewer.setThinking(data.agent, data.active));
+  function sendPlayerMessage(payload) {
+    try {
+      socket.emit("playerChat", payload);
+    } catch (_) {
+    }
+    try {
+      if (chatWs && chatWs.readyState === 1) chatWs.send(JSON.stringify(payload));
+    } catch (_) {
+    }
+  }
   var form = document.getElementById("chat-form");
   var select = document.getElementById("chat-target");
   var input = document.getElementById("chat-input");
@@ -58405,7 +58418,7 @@
         text,
         playerPos: { x: player.x, y: player.y, z: player.z }
       };
-      chatWs.send(JSON.stringify(payload));
+      sendPlayerMessage(payload);
       logChat("You \u2192 " + select.value, text);
       input.value = "";
     });
@@ -58420,7 +58433,7 @@
         text,
         playerPos: { x: player.x, y: player.y, z: player.z }
       };
-      chatWs.send(JSON.stringify(payload));
+      sendPlayerMessage(payload);
       logChat("You \u2192 Agent_1", text);
       closeQuickChat();
     });

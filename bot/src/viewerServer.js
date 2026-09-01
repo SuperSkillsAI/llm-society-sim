@@ -20,7 +20,7 @@ const PRISMARINE_PUBLIC = path.join(
 );
 const OUR_FRONTEND = path.join(__dirname, "..", "frontend");
 
-export function startViewerServer(bot, { port, viewDistance = 8, solids = null, floorY = 64, center = null, spawn = null, onPlayerMove = null }) {
+export function startViewerServer(bot, { port, viewDistance = 8, solids = null, floorY = 64, center = null, spawn = null, onPlayerMove = null, onPlayerChat = null }) {
   const app = express();
   const server = http.createServer(app);
   const io = new SocketIOServer(server, { path: "/socket.io", perMessageDeflate: { threshold: 1024 }, maxHttpBufferSize: 5e7 });
@@ -81,6 +81,17 @@ export function startViewerServer(bot, { port, viewDistance = 8, solids = null, 
       }
     });
 
+    // Forward player chat/command to bots
+    socket.on("playerChat", (data) => {
+      try {
+        if (typeof onPlayerChat === "function") {
+          onPlayerChat(data);
+        }
+      } catch (err) {
+        console.error("[viewer] playerChat error:", err);
+      }
+    });
+
     socket.on("disconnect", () => {
       boundBot.removeListener("move", botPosition);
       worldView.removeListenersFromBot(boundBot);
@@ -89,6 +100,13 @@ export function startViewerServer(bot, { port, viewDistance = 8, solids = null, 
   }
 
   io.on("connection", attach);
+
+  function broadcast(event) {
+    if (event && event.type) {
+      io.emit(event.type, event);
+      io.emit("event", event);
+    }
+  }
 
   function rebind(newBot) {
     const stale = [...active];
@@ -103,5 +121,5 @@ export function startViewerServer(bot, { port, viewDistance = 8, solids = null, 
   }
 
   server.listen(port, () => console.log(`Viewer live at http://localhost:${port}`));
-  return { server, rebind };
+  return { server, io, broadcast, rebind };
 }

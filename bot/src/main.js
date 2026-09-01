@@ -38,9 +38,9 @@ for (let i = 1; i <= BOT_COUNT; i++) {
 
 // Unsloth Local/Remote Qwen Brain with resilient FallbackBrain
 const unslothBrain = new UnslothBrain({
-  apiUrl: process.env.UNSLOTH_API_URL || "http://100.93.37.27:8000/v1",
+  apiUrl: process.env.UNSLOTH_API_URL || "http://100.93.37.27:8888/v1",
   apiKey: process.env.UNSLOTH_API_KEY || "sk-unsloth-16d5648902607331627668509a8a0628",
-  model: process.env.UNSLOTH_MODEL || "huihui-ai/Huihui-Qwen3.8-27B-abliterated-GGUF",
+  model: process.env.UNSLOTH_MODEL || "unsloth/DeepSeek-V4-Flash-GGUF",
 });
 const brain = new FallbackBrain(unslothBrain, new StubBrain());
 const decisionLog = fs.createWriteStream(new URL("../../logs/decisions.jsonl", import.meta.url), { flags: "a" });
@@ -70,6 +70,9 @@ wss.on("connection", (ws) => {
 });
 
 function broadcast(event) {
+  if (viewerHandle && typeof viewerHandle.broadcast === "function") {
+    try { viewerHandle.broadcast(event); } catch (_) {}
+  }
   const payload = JSON.stringify(event);
   for (const ws of clients) {
     if (ws.readyState === 1) ws.send(payload);
@@ -95,9 +98,14 @@ function getRcon() {
 // ---------------------------------------------------------------------------
 // Player & Agent placement.
 // ---------------------------------------------------------------------------
-const surfaceSpawns = agentSpawnPoints(BOT_COUNT);
-// Tree-line plaza: solid ground at y=64 on the apron right next to natural trees
+// Tree-line plaza: solid flat ground at y=64 on the apron right next to natural trees and player spawn
 const playerSpawn = { x: -52, y: 64, z: 36 };
+const surfaceSpawns = [
+  { x: -50, y: 64, z: 36 },
+  { x: -48, y: 64, z: 38 },
+  { x: -52, y: 64, z: 40 },
+  { x: -46, y: 64, z: 34 },
+];
 
 let playerPos = { x: playerSpawn.x, y: playerSpawn.y, z: playerSpawn.z };
 let havePlayerPos = false;
@@ -122,11 +130,11 @@ async function placeAgent(username, index) {
     z = Number(Math.max(SAFE_Z_MIN, Math.min(SAFE_Z_MAX, playerPos.z + Math.sin(angle) * dist)).toFixed(1));
     where = "near player";
   } else {
-    const p = surfaceSpawns[index % surfaceSpawns.length] || { x: -52, y: minFloor, z: 36 };
+    const p = surfaceSpawns[index % surfaceSpawns.length];
     x = p.x;
-    y = Math.max(minFloor, p.y);
+    y = p.y;
     z = p.z;
-    where = "surface";
+    where = "plaza surface";
   }
   await rcon.send(`tp ${username} ${x} ${y} ${z}`);
   console.log(`[spawn] tp ${username} → ${x} ${y} ${z} (${where})`);
@@ -255,6 +263,15 @@ function spawnObserver() {
             relocatedInitialClump = true;
             teleportAllToPlayer();
           }
+        }
+      },
+      onPlayerChat: ({ target, text, playerPos: msgPlayerPos }) => {
+        const posToPass = msgPlayerPos || (havePlayerPos ? playerPos : null);
+        if (target === "all") {
+          for (const b of Object.values(bots)) b.deliverPlayerMessage(text, posToPass);
+        } else {
+          const bot = bots[target];
+          if (bot) bot.deliverPlayerMessage(text, posToPass);
         }
       },
     });
